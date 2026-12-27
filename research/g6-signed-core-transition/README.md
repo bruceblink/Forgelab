@@ -50,3 +50,26 @@ python3 -B -O -m unittest -v test_verify.py test_replay_store.py
 ```
 
 边界：仅单机受信任目录及独立调用方，尚无实际身份、目录权限部署策略、备份回退检测、断电/磁盘故障证据、跨机器一致性或真实 Git 引用变更的一致提交协议。进程退出测试不是物理断电测试；外部状态被回滚或替换时仍需独立防护。研究凭证消耗不等于实际核心转换已批准或已合并。正式接入前需确定真实信任根、独立审核、外部持久状态及恢复治理，再审核准确核心安装转换和全量验收。G6 仍 PARTIAL；不进入 F1/B，不发布或生产部署。
+
+## 2026-12-27 增量：Rebase 后的外部状态协调
+
+基线为 main `5a9def921078af41c60f5ed70771f58bd517765e`。已有一次性消耗模型将候选 commit 作为下一可信基线；但 Rebase Merge 可能产生不同 commit，即使 parent 与 tree 一致。新增独立的 `transition_store.py`，保留原研究验证器和一次性模型，不修改生产核心清单及 CI。
+
+新模型限定为单提交、一个准确 parent 的候选转换：
+
+- PREPARED 在外部 SQLite 事务中核验签名、当前基线、下一序号、候选 parent 和 tree、完整文件清单及审核范围。保留凭证原始摘要，不推进可信基线，不修改 Git 引用。只允许一个等待中的转换。
+- 独立合并方负责实际 Git 引用变更。若 main 仍在原基线，返回等待；若 main 的唯一 parent 与批准基线一致且 tree 和核心清单摘要一致，FINALIZED 在同一 SQLite 事务记录实际 main commit，推进可信基线和序号。
+- 内容或 parent 不符时停止，不自动重签、不自动重放、不修改 Git 引用。响应丢失后仅在外部状态仍准确一致时允许幂等确认。
+- 测试使用真实 Git Rebase、实际合成 Ed25519 签名、SQLite 文件及独立进程退出。真实 Git 仓库均在临时目录中；不读取真实签名密钥，不修改远端。
+
+此机制仅是研究原型。SQLite 事务与外部 Git 引用不存在共同原子提交点；重复读取不能证明独立合并方的身份、授权时刻或读后引用不再变化。生产需要独立可信信任根、真实合并事件及权限、外部持久状态防回退、并发写者协调与恢复治理。进程终止不等同物理断电。G6 仍 PARTIAL；不进入 F1/B，不发布、部署或将合成测试视为真实核心冻结。
+
+实测环境：Dot 云 Linux、Python 3.12.16、SQLite 3.55.0、OpenSSL 3.5.10。此环境不代表被冻结的完整产品工具链。
+
+```sh
+cd research/g6-signed-core-transition
+python3 -B -m unittest -v test_verify.py test_replay_store.py test_transition_store.py
+python3 -B -O -m unittest -v test_verify.py test_replay_store.py test_transition_store.py
+```
+
+普通与优化模式各 36/36 项通过（原 26 项、新增 10 项）。现行核心清单检查 262 文件，摘要保持 `4210b1c57fed473270dddc4557cccd7515c58fa63c5f9f7ff08dfe0012e40ab3`，核心清单回归测试 15/15 项通过。
