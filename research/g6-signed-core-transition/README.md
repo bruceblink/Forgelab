@@ -73,3 +73,19 @@ python3 -B -O -m unittest -v test_verify.py test_replay_store.py test_transition
 ```
 
 普通与优化模式各 36/36 项通过（原 26 项、新增 10 项）。现行核心清单检查 262 文件，摘要保持 `4210b1c57fed473270dddc4557cccd7515c58fa63c5f9f7ff08dfe0012e40ab3`，核心清单回归测试 15/15 项通过。
+
+## 后续增量：独立可信检查点与备份回退检测
+
+基线 main `546c2f44c2441cc4ae0895477620ff9bb5cdf76f`。原 PREPARED/FINALIZED 研究能处理 Git Rebase 与数据库事务中断，但旧 SQLite 备份恢复后，若 Git main 仍在原基线，旧凭证可再次通过原研究入口。单独依赖数据库内序号不能发现这类回退。
+
+新增研究入口 `prepare_anchored` 和 `finalize_anchored`。调用方必须提供已独立信任的检查点摘要；在同一 SQLite 写事务内核验完整逻辑状态（仓库、公钥摘要、可信 base、序号及全部按序转换记录，含 PREPARED），而非比较数据库文件或仅比较序号。成功变更在提交事务前计算下一摘要，提交后才返回。调用方应在独立可信设施中持久记录该摘要并完成核对，才允许后续操作；原研究入口仍用于对照，不提供备份回退保护。
+
+旧备份、同序号记录篡改、数据库比外部锚更新、缺失/格式错误的锚均拒绝。不自动采用当前数据库计算的摘要，不自动初始化、重签或修复。即使响应丢失时数据库比外部记录更新，也保持阻塞，直到独立审核实际历史。该研究只检测与独立可信检查点不同的数据库状态，不实现检查点设施自身的身份验证、原子更新、跨机器一致性或防回退策略。若检查点与数据库同时回退，无法检测；不得将 `checkpoint` 读回值直接视为可信批准。
+
+测试使用真实 Git、SQLite backup API、合成 Ed25519 签名；明确复现旧入口恢复备份后接受同一凭证。新增 6 项测试覆盖两种备份/引用回退、响应丢失、同序号篡改、正常等待与幂等确认以及缺失/非法锚。普通及优化模式均运行既有 36 项和新增 6 项测试。仍为 G6 独立研究，不修改 CORE 清单、CI、运行时、真实信任根、Tag、Release 或部署，不进入 F1/B。
+
+```sh
+cd research/g6-signed-core-transition
+python3 -B -m unittest -v test_verify.py test_replay_store.py test_transition_store.py test_anchored_transition.py
+python3 -B -O -m unittest -v test_verify.py test_replay_store.py test_transition_store.py test_anchored_transition.py
+```

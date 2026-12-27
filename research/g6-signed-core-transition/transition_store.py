@@ -4,6 +4,7 @@ A trusted caller owns both the external database and the observed Git repository
 The implementation never writes Git references or supplies merge authorization.
 """
 import os
+import re
 import time
 
 from replay_store import connect, outside
@@ -56,11 +57,67 @@ def initialize(root, database, trust):
         db.close()
 
 
-def prepare(root, database, candidate, encoded, signature, public, approval, clock=time.time):
+def _ledger_checkpoint(db):
+    """Hash a deterministic logical snapshot, including pending reservations."""
+    states = db.execute(
+        "SELECT id,repository,key_sha256,current_base,next_sequence FROM state ORDER BY id"
+    ).fetchall()
+    records = db.execute(
+        "SELECT sequence,receipt_sha256,status,base,candidate,candidate_tree,"
+        "new_manifest_sha256,review_id,actual_main FROM transitions ORDER BY sequence"
+    ).fetchall()
+    v.require(len(states) == 1 and states[0][0] == 1, "invalid ledger state")
+    return v.sha(v.canonical({
+        "format": "forgelab-research-transition-checkpoint-v1",
+        "state": states[0], "transitions": records,
+    }))
+
+
+def checkpoint(root, database):
+    """Read a consistent logical snapshot; does not authenticate or approve it."""
+    db = connect(outside(root, database))
+    try:
+        db.execute("BEGIN")
+        return _ledger_checkpoint(db)
+    finally:
+        db.close()
+
+
+def _anchor(anchor):
+    v.require(isinstance(anchor, str) and re.fullmatch(r"[0-9a-f]{64}", anchor),
+              "trusted checkpoint required")
+    return anchor
+
+
+def _verify_anchor(db, anchor):
+    if anchor is not None:
+        v.require(_ledger_checkpoint(db) == anchor, "trusted checkpoint mismatch")
+
+
+def _result(db, result, anchor):
+    if anchor is not None:
+        result["checkpoint"] = _ledger_checkpoint(db)
+    return result
+
+
+def prepare_anchored(root, database, candidate, encoded, signature, public, approval,
+                     anchor, clock=time.time):
+    """Require a checkpoint already trusted by an independent caller."""
+    return prepare(root, database, candidate, encoded, signature, public, approval, clock,
+                   _expected_checkpoint=_anchor(anchor))
+
+
+def finalize_anchored(root, database, receipt_sha256, anchor):
+    return finalize(root, database, receipt_sha256, _expected_checkpoint=_anchor(anchor))
+
+
+def prepare(root, database, candidate, encoded, signature, public, approval, clock=time.time,
+            *, _expected_checkpoint=None):
     """Persist one externally reviewed, signed candidate; do not advance main."""
     db = connect(outside(root, database))
     try:
         db.execute("BEGIN IMMEDIATE")
+        _verify_anchor(db, _expected_checkpoint)
         repository, key, base, sequence = db.execute(
             "SELECT repository,key_sha256,current_base,next_sequence FROM state WHERE id=1"
         ).fetchone()
@@ -79,14 +136,16 @@ def prepare(root, database, candidate, encoded, signature, public, approval, clo
             (sequence, digest, base, candidate, result["candidate_tree"],
              result["new_manifest_sha256"], trust["review_id"]))
         v.require(main(root) == base, "main differs during prepare")
+        result = _result(db, {"status": "RESEARCH_PREPARED_ONLY", "receipt_sha256": digest,
+                              "base": base, "candidate_tree": result["candidate_tree"],
+                              "sequence": sequence}, _expected_checkpoint)
         db.commit()
-        return {"status": "RESEARCH_PREPARED_ONLY", "receipt_sha256": digest,
-                "base": base, "candidate_tree": result["candidate_tree"], "sequence": sequence}
+        return result
     finally:
         db.close()
 
 
-def finalize(root, database, receipt_sha256):
+def finalize(root, database, receipt_sha256, *, _expected_checkpoint=None):
     """Observe a normal external merge, then durably advance to its actual OID.
 
     This checks a single exact Git parent and complete approved tree; it is not
@@ -96,6 +155,7 @@ def finalize(root, database, receipt_sha256):
     db = connect(outside(root, database))
     try:
         db.execute("BEGIN IMMEDIATE")
+        _verify_anchor(db, _expected_checkpoint)
         base, next_sequence = db.execute(
             "SELECT current_base,next_sequence FROM state WHERE id=1"
         ).fetchone()
@@ -111,11 +171,13 @@ def finalize(root, database, receipt_sha256):
             v.require(not db.execute("SELECT 1 FROM transitions WHERE status='PREPARED'").fetchone(),
                       "stale receipt")
             v.require(observed == actual, "main differs from finalized state")
-            return {"status": "RESEARCH_ALREADY_FINALIZED", "actual_main": actual}
+            return _result(db, {"status": "RESEARCH_ALREADY_FINALIZED", "actual_main": actual},
+                           _expected_checkpoint)
         v.require(status == "PREPARED" and sequence == next_sequence and base == prepared_base,
                   "prepared state mismatch")
         if observed == base:
-            return {"status": "RESEARCH_WAITING_FOR_MERGE", "base": base}
+            return _result(db, {"status": "RESEARCH_WAITING_FOR_MERGE", "base": base},
+                           _expected_checkpoint)
         v.require(parent(root, observed) == base, "actual main parent mismatch")
         actual_tree, rows = v.tree(root, observed)
         v.require(actual_tree == tree_oid, "actual main tree mismatch")
@@ -129,8 +191,10 @@ def finalize(root, database, receipt_sha256):
                              (observed, sequence+1, base, sequence))
         v.require(changed.rowcount == 1, "trusted state changed")
         v.require(main(root) == observed, "main differs during finalize")
+        result = _result(db, {"status": "RESEARCH_FINALIZED_ONLY", "actual_main": observed,
+                              "receipt_sha256": receipt_sha256, "next_sequence": sequence+1},
+                         _expected_checkpoint)
         db.commit()
-        return {"status": "RESEARCH_FINALIZED_ONLY", "actual_main": observed,
-                "receipt_sha256": receipt_sha256, "next_sequence": sequence+1}
+        return result
     finally:
         db.close()
