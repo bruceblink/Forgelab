@@ -105,3 +105,11 @@ python3 -B -O -m unittest -q test_verify.py test_replay_store.py test_transition
 ```
 
 正式接入仍需选定真实信任根、独立审核主体、受保护的检查点设施和恢复治理，审查准确核心安装转换并完成产品验收。研究报告不能替代这些条件。
+
+### 离线命令行
+
+受信调用方可以使用 `python3 -B recovery_evidence.py --help` 查看必填参数。`--root` 指向本地 Git 仓库；`--old-snapshot` 和 `--current-db` 指向工作树外的旧快照与当前库；`--old-anchor` 是独立可信的旧检查点摘要。`--candidate` 是完整候选 commit，`--receipt`、`--signature` 和 `--public-key` 指向原始凭证、64 字节二进制签名和公钥。`--trust` 指向工作树外独立审核的 JSON 文件，包含且仅包含 `repository`、`key_sha256`、`current_base`、`next_sequence`、`review_id`、`allowed_paths`；`--asserted-time` 是明确提供的正整数 UTC Unix 秒，表示待核验的历史时间，而不是可信时间证明。
+
+信任文件和凭证按有界普通文件读取，不接受最终路径为符号链接或命名管道；公钥读取一次后固定。检查成功时 stdout 输出单份 JSON，状态为 `RESEARCH_MANUAL_REVIEW_ONLY`；失败时 stderr 输出有限长度原因、stdout 不输出成功报告。CLI 不更新数据库、检查点或 Git ref，不提供自动修复选项。CLI 仅接受可识别的 Git 2.56.1 或更新的三段正式版本号；版本无法识别时拒绝。Git 子进程禁用懒加载和交互提示，并隔离调用方 `GIT_*` 环境及系统/全局 Git 配置。仓库本地配置仍可能引用外部文件或对象库；调用方仍须独立保障仓库与网络隔离的可信性。验签使用临时文件，活动 SQLite WAL 可能使用 sidecar；两者不代表可信状态已获批准或持久化。
+
+本机以 Git 2.56.1、Python 3.12.14、SQLite 3.53.1、OpenSSL 3.5.7 验证命令行与既有研究回归，普通和优化模式各 62/62 项通过；包含真实临时 Git 和 SQLite、合成签名、非法或超限文件、信任文件位置、伪造 Git 环境及成功前后状态未变。缺失 promisor 对象的检查使用本地临时 bare 仓库：CLI 拒绝自动获取缺失对象，允许懒加载的对照成功获取，全程无公网访问。签名检查与文件系统行为的结果仅适用于记录的环境，仍不是完整冻结环境验收。
