@@ -14,7 +14,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 
 ## 开发验收进度
 
-截至 2026-12-25 本次更新的主线基线（`75c673d5b102ace0d7e8ac080df86e9d5f81ccf4`，Tree `9a4bac3249cbd789b4367a329ca0284944162013`），G0–G5 已验收，G6 进行中。以下状态为阶段验收事实，不是完成百分比。以 [唯一开发计划](DEVELOPMENT_PLAN.md) 和正式退出回执为准；旧进度图保留为历史资料，不再作为现行进度展示。
+截至 2026-12-28 本次更新的主线基线（`f6ec8d344a5a4af0938334ffd7999d0d2e968229`，Tree `0054555cd703d637e83fcf0b1ce3cfda8e8f07d4`），G0–G5 已验收，G6 进行中。以下状态为阶段验收事实，不是完成百分比。以 [唯一开发计划](DEVELOPMENT_PLAN.md) 和正式退出回执为准；旧进度图保留为历史资料，不再作为现行进度展示。
 
 - [x] **G0 — 基础环境冻结与责任交接。** 环境锁和 CI 通过，负责人确认 dot 接手；[Issue #41](https://github.com/bruceblink/forgelab/issues/41) 已关闭。
 - [x] **G1 — 统一数据契约。** Manifest、Registry、制品、编译图和结构化结果校验组件完成独立验收；[PR #42](https://github.com/bruceblink/forgelab/pull/42) 已合并，[验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 已记录。
@@ -22,19 +22,19 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 - [x] **G3 — 通用 Module Builder。** [构建图阶段](docs/audits/g3-module-graph-20261209.md) 与 [完整制品阶段](docs/audits/g3-module-bundle-20261209.md) 已验收；四个固定输入实际 Bundle、Manifest、私有候选 Registry 均通过 G1 校验，35 个编译单元、11 个 AArch64 目标通过参考编译与链接；19 项构建图、13 项制品回归、独立冷缓存 24 对输出均通过。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，主线复验通过。
 - [x] **G4 — 统一 Runner v2。** [G4 退出验收](docs/audits/g4-exit-acceptance-20261211.md)、[PR #54](https://github.com/bruceblink/forgelab/pull/54#issuecomment-7625502081) 和 [Issue #46](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7625513822) 已完成，技术退出 PASS。
 - [x] **G5 — 真实 Guest 验收。** errgroup、独立固定多包、Stage 01 与 Stage 05 四个正式开发主线实验均通过；[PR #66 准确主线退出回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191) 确认正向 33/33、负向 17/17、原 Guest 19/19、Stage 05 Guest 5/5、四实验真实离线及生命周期矩阵通过。G5 技术退出 PASS。
-- [ ] **G6 — 平台核心冻结（进行中）。** G6 声明式选择、inventory/依赖/notices/源码索引与独立 Git 对象来源证明增量均已合并；[PR #75](https://github.com/bruceblink/forgelab/pull/75) 准确主线完整门禁通过。剩余门槛是一个独立新 module 的完整来源至真实 Guest 验收、跨版本隔离、核心文件摘要与变更范围门禁，以及准确提交的发布门禁和最终全量验收。尚未 CORE_FROZEN，B 阶段仍暂停。
+- [ ] **G6 — 平台核心冻结（进行中）。** 第五项独立模块 sample-summary v2 已通过主线技术验收；[核心文件清单与变更范围检查](docs/core-inventory.md) 已合并，历史准确主线 CI 和静态归档已复核。发布证据预检与签名核心转换仍属研究。核心维护授权、真实信任根和状态治理、发布技术门禁及最终准确主线验收仍待完成；尚未 CORE_FROZEN。
 
 G3 验收主线：[`2e9a235c6e629bb31d021bb9c9f2002079996562`](https://github.com/bruceblink/forgelab/commit/2e9a235c6e629bb31d021bb9c9f2002079996562)；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G3 [最终验收决议](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7573255604) 与 [冷缓存复验](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7553673465) 可独立复核。
 
 ## 冻结边界
 
-基础环境状态为 ENVIRONMENT_PINNED；平台核心 CORE_FROZEN 尚未完成。版本及资源预算以 [环境锁](runner/platform-environment.lock.json) 和 [冻结说明](docs/platform-environment.md) 为准。唯一活动路线是按 G0–G6 顺序完成平台验收，之后只增加或扩展实验。
+基础环境状态为 ENVIRONMENT_PINNED；平台核心 CORE_FROZEN 尚未完成。版本及资源预算以 [环境锁](runner/platform-environment.lock.json) 和 [冻结说明](docs/platform-environment.md) 为准。按 G6 → 前端 VNext → 实验扩展的顺序推进；VNext 的 F0 设计可独立进行，F1–F4 等待 G6 技术核心验收。
 
 当前正式开发主线采用统一 Runner v2 Web 入口、固定 Module Bundle 与唯一 Worker；实际产品、离线及 Guest 验收已按 G4/G5 各阶段记录，G5 已退出，G6 尚未完成。按 2026-12-10 负责人决议，当前主线开发会话组织实施、测试、验收、审查及合并，dot 为协同开发者；保留唯一 Runner、WIP=1 集成主题及冲突协调。详见 [现行研发责任](DEVELOPMENT_PLAN.md#5-交付与状态纪律)。SQLite 和 TCP/QUIC 研究原型及历史证据保留，未经注册与验收的原型不视为正式实验；离线、实际权限及技术门禁继续有效；开源许可与对应源码分发法律风险按负责人决议记录。
 
-## 专业工程工作台方向
+## 产品前端 VNext
 
-下一阶段的页面以单个实验的完整闭环为中心，而不是课程目录。工作台将围绕以下区域组织信息：
+负责人已决定全面重写前端；产品范围和设计目标见 [DESIGN.md](DESIGN.md)，实施顺序和验收条件见 [开发计划](DEVELOPMENT_PLAN.md#4-f产品化前端-vnext2026-12-26-用户新决策)。工作台围绕以下区域组织信息：
 
 - 左侧实验导航，用于选择实验、查看阶段和读取行为契约。
 - 中央编辑区，用于查看或修改当前实验源码。
@@ -59,7 +59,7 @@ corepack pnpm@12.24.0 run test:browser
 corepack pnpm@12.24.0 run dev
 ```
 
-唯一构建脚本核对 Unkernel 发行包、全部 SDK 文件、内核、Go ARM64 工具链和 x/sync ZIP 摘要；通过通用 Module Builder 生成已审核候选，核对完整已审核声明选择与编译期 Registry 绑定（已验收的 errgroup、独立固定多包、Stage 01、Stage 05，以及本增量 sample-summary v2 候选），保留上游原始 notices。Vite 构建后对真实静态文件及完整 Bundle 再验证。静态候选只包含 `web/dist`，不包含旧预编译实验二进制、旧 Go Lab 资源或负向测试制品。浏览器需要支持 JSPI。构建约束和发布检查见 [Cloudflare 静态托管](docs/cloudflare.md)。
+唯一构建脚本核对 Unkernel 发行包、全部 SDK 文件、内核、Go ARM64 工具链和 x/sync ZIP 摘要；通过通用 Module Builder 生成已审核候选，核对完整已审核声明选择与编译期 Registry 绑定（errgroup、独立固定多包、Stage 01、Stage 05 和已完成主线技术验收的 sample-summary v2），保留上游原始 notices。Vite 构建后对真实静态文件及完整 Bundle 再验证。静态候选只包含 `web/dist`，不包含旧预编译实验二进制、旧 Go Lab 资源或负向测试制品。浏览器需要支持 JSPI。构建约束和发布检查见 [Cloudflare 静态托管](docs/cloudflare.md)。
 
 正式入口为 `https://lab.likanug.top`；2026-12-13 只读核查的 Pages 生产部署仍绑定历史提交 `935483de34016424a6efdf7d4073358550ab4c15`，不是当前开发主线。远端旧构建命令、默认 Pages 域与预览子域的 Access 策略，须在授权发布验收时重新核对。生产登录和权益仍待真实验收。Keystone 联合授权安全维护 [PR #76](https://github.com/bruceblink/forgelab/pull/76) 与安全 POST 注销迁移 [PR #77](https://github.com/bruceblink/forgelab/pull/77) 均已合并；PR #77 的模拟跨来源、客户端状态与准确候选 CI 通过，但用户真实 Cookie、COOP/COEP 和双站点联调仍待验收，见 [认证契约](docs/auth.md)。Browser Runtime 的 pnpm 缺失及 Cloudflare 的 lockfile 解析故障均已修复。离线机制与源码候选不得作为生产发布审批的替代。
 

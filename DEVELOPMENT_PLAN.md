@@ -1,6 +1,6 @@
 # ForgeLab 线性开发计划：平台冻结与实验扩展
 
-现行计划，2026-12-25。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
+现行计划，2026-12-28。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
 
 ## 1. 最终产品与开发边界
 
@@ -10,7 +10,7 @@ ForgeLab 是浏览器原生、Local-first 的系统工程实验工作台。用�
 
 连续开发时期：
 
-- A：完成剩余 G6 技术核心闭环，冻结执行环境、Runner/Builder/Registry/契约与真实证据边界。现有 #81 继续原门禁，不改变其验收。
+- A：完成剩余 G6 技术核心闭环，冻结执行环境、Runner/Builder/Registry/契约与真实证据边界。
 - F：产品前端 VNext。F0 仅设计、用例、原创高保真合成原型，可在 A 收口时独立推进；F1–F4 在 G6 技术核心验收后，形成隔离候选前端，保留真实执行核心，重新验收新 UI 发行、数据与离线接线。F 完成前不替换默认生产入口。
 - B：待 A 与 F 全部通过并冻结准确产品身份后，仅增加或扩展实验内容，复用固定 Module Builder、Registry、Runner、VNext 工作台和证据格式。
 
@@ -18,13 +18,15 @@ WIP=1 实现切片；并行只允许 F0 只读设计与 A 原有验收。A 未�
 
 ## 2. 当前事实与冻结状态
 
-**主线核查基线（2026-12-25）：** 本次更新基于 `75c673d5b102ace0d7e8ac080df86e9d5f81ccf4`，Git Tree `9a4bac3249cbd789b4367a329ca0284944162013`。G0–G5 均已通过，G6 仍为 PARTIAL，平台尚未 CORE_FROZEN。G6 独立 Git 对象来源证明已随 [PR #75](https://github.com/bruceblink/forgelab/pull/75) 合并并通过准确主线门禁；本计划后文保留各增量的历史证据。当前实现仍只推进 G6 剩余退出条件（F0 可独立设计，不修改核心）：新 module 的独立来源到真实 Guest 端到端验收、跨版本隔离、核心文件摘要与变更范围门禁，以及准确提交的全量 CI 和发布门禁验收。全部闭合前不进入 B、不创建正式版本或触发 ForgeLab 生产部署。
+**主线核查基线（2026-12-28）：** 本次更新基于 `f6ec8d344a5a4af0938334ffd7999d0d2e968229`，Git Tree `0054555cd703d637e83fcf0b1ce3cfda8e8f07d4`。G0–G5 已通过，G6 仍为 PARTIAL，尚未 CORE_FROZEN。第五个独立模块 sample-summary v2 已完成产品主线技术验收；核心清单与范围检查已合并，准确历史主线 CI 与静态归档复核通过。发布预检和核心签名转换仍是研究原型。当前活动顺序是完成 G6 核心维护和发布技术门禁、准确主线全量验收，再推进 F1–F4，最后进入 B；F0 可独立设计。历史提交的 CI 不自动证明本次基线或最终冻结通过。
+
+该基线的 [CI](https://github.com/bruceblink/forgelab/actions/runs/52197481782) 和 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/52197482808) 四项作业已成功；这是准确提交的 CI 结果，不能单独作为 G6 退出回执。
 
 - 环境锁：[runner/platform-environment.lock.json](runner/platform-environment.lock.json)，身份 `forgelab-go-arm64-20261210-python31411`，负责人批准 Python 专项迁移，PR #47 已验收合并；旧环境锁与历史绿色 CI 保留为原身份证据。G4 新版离线候选在本地实测 Cache.put NetworkError，改为缓存同一份已验证字节后完整 HTTP 离线矩阵通过；不等同真实 HTTPS、Pages 或生产发布验收。
-- G0–G5 均已正式验收通过；G6 进行中。G4、G5 退出记录分别见 [G4 退出验收](docs/audits/g4-exit-acceptance-20261211.md) 与 [PR #66 正式回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191)。截至 2026-12-25 主线核查，G6 各已合并增量包括 [PR #75 Git 来源证明](https://github.com/bruceblink/forgelab/pull/75)；仍需新增 module 端到端、跨版本隔离、核心摘要/变更范围和发布门禁验收，不能把研究结果、历史 CI、局部专项或环境锁通过视为 CORE_FROZEN。
-- DBL-0 技术来源证据闭包已验收；go-sqldb Stage 01/05 未完成 v2 注册。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
+- G0–G5 均已正式验收通过；G6 进行中。G4、G5 退出记录分别见 [G4 退出验收](docs/audits/g4-exit-acceptance-20261211.md) 与 [PR #66 正式回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191)。第五项和核心清单增量见下方 G6 记录；研究原型、历史 CI、局部专项或环境锁通过不能替代最终 CORE_FROZEN 验收。
+- DBL-0 技术来源证据闭包已验收；go-sqldb Stage 01/05 已在 G5 产品主线注册和验收。PR #32 的 SQLite 宿主机探索、#33 Guest 诊断、#34 DBR-01 原型均为历史研究证据。DBR-01 修复 source ID 前的原始日志只绑定旧源码。DBR-02 未实施，TCP/QUIC 600 次正式 Guest 矩阵未执行。统一保留在研究储备。
 
-**2026-12-26 本次前端设计核查：** main `0759bc7d02641dc25d7ca6137971ae07a966f2d3`；运行时 [PR #81](https://github.com/bruceblink/forgelab/pull/81) exact head `25e438c1bc4aa3be0b855c70db38cca847a120e8` 本地真实双修订 Guest 6/6，通过私有正反向回归。远端 native-reference/web/contract-reference 已通过，Browser Runtime 当时仍执行；未合并，不计入产品 Registry、不关闭 G6。前端 F0 仅设计。
+**2026-12-26 前端设计时的历史核查：** 当时 main 为 `0759bc7d02641dc25d7ca6137971ae07a966f2d3`，[PR #81](https://github.com/bruceblink/forgelab/pull/81) 尚在验收；后续私有双修订 Guest 与第五项产品注册的结果见下方 G6 记录。前端 F0 为设计阶段。
 
 冻结分两层：ENVIRONMENT_PINNED（版本和配置锁入主线、CI 通过）与 CORE_FROZEN（G6 真实平台验收完成）。这两者不得互相代替。
 
@@ -149,16 +151,16 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6 第五项独立模块产品候选（技术验收通过）：** [实际产品候选验收](docs/audits/g6-sample-summary-product-candidate-20261226.md)；仅增加 sample-summary v2，原四项身份、固定核心、私有 v1 回放及实际验收条件保持。PR #85 Rebase 合并至准确主线 `68db5915457c3741e5c1b98ad5bda28f3a7c8511`；[CI](https://github.com/bruceblink/forgelab/actions/runs/51930345620) 三项及 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/51930345645) 全部成功。独立下载完整 artifact 17906486115，ZIP SHA-256 `fd33e61548a789fd062db4728f4cd038c1475bf8b4f93ae1c2208ae5a39bca1f`；57 个实际静态文件共 144217878 字节、全部逐文件摘要及闭包一致，inventory SHA-256 `75e5fc4316dd6c1fcbe727b312f12e23da3ad76d9006af965f06bb75b3877db2` 与 PR inventory 原字节相等。G6 剩余核心冻结和 Release 技术门禁继续按顺序推进；未授权部署或发布。
 
-**G6 核心文件清单与变更范围检查（候选）：** [核心与范围约定](docs/core-inventory.md)，固定共享源码、资源、测试与 CI 的准确 Git 文件清单和原始字节 SHA-256；普通实验路径与声明数据、追加证据、独立研究、说明文档分别约束。增加现有 contract-reference 的实际检查及真实临时 Git 仓库回归；待准确 PR/main CI 与完整静态/离线复验。Release 签名、来源证明、Tag 与部署授权机制仍待独立落实；不宣称 CORE_FROZEN。
+**G6 核心文件清单与变更范围检查（增量已合并，整体冻结待完成）：** [核心与范围约定](docs/core-inventory.md) 固定共享源码、资源、测试与 CI 的 Git 路径、mode、大小和 SHA-256，并限制普通实验、追加证据、研究和说明文档的变更范围。`68103e7a17424e3f7621c1a29f8b671c502a9f27` 已将检查接入 contract-reference；该准确主线的 [CI](https://github.com/bruceblink/forgelab/actions/runs/51941315235) 和 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/51941315264) 四项作业通过，57 文件静态归档复核见 [发布证据预检研究](research/g6-release-preflight/README.md)。仓库内检查本身不能替代服务端保护或独立批准。Release 签名、来源证明、Tag、核心维护与部署授权机制仍待落实；不宣称 CORE_FROZEN。
+
+**G6 独立研究（未接入正式门禁）：** [发布证据预检](research/g6-release-preflight/README.md) 对准确主线的 CI、制品及清单做只读校验，其结果仅为技术候选证据；重跑 attempt 与制品绑定仍需解决。[签名核心转换研究](research/g6-signed-core-transition/README.md) 使用合成签名及外部 SQLite 研究单次消费、Rebase 后状态协调和独立检查点对备份回退的检测。最新增量使用真实 Git、SQLite 和合成密钥覆盖回退负例；检查点设施的身份认证、防回退与跨机器一致性，以及 SQLite 状态与实际 Git 引用的共同原子提交均未建立。必须确定真实信任根、独立审核、持久状态及恢复治理，审查准确安装转换后才能将任何机制纳入正式门禁。
 
 **G6 剩余退出顺序（唯一活动主线）：**
 
-1. 用一个独立新 module 验证通用准入闭环：审核固定 Git 来源、完整 inventory、依赖/notice、材料化及 Builder 输出，并以准确产品入口构建；不得沿用四个历史候选的专用适配结果作为通用性证明。
-2. 对该 module 做真实 Unkernel Guest、Worker/工作区、离线静态分发和结果校验端到端验收，同时验证不同版本来源与缓存隔离。未满足 Guest 来源与发布闭包时保持研究候选，不注册。
-3. 固定核心文件清单与 SHA-256，验收 CI 对核心文件摘要和 PR 变更范围的拒绝/允许边界；将 Release 规范中的版本、签名/证明、Tag 唯一性、静态制品 inventory 与部署授权门禁落实到准确提交。
-4. 在准确主线完成独立审查、全部 CI、静态归档和离线/Guest 复验后，记录 CORE_FROZEN 绑定的 SHA 与证据。任何来源索引、静态或离线身份变化均重新验收。此前不进入 B、不正式发布、不部署。
-
-最后生成固定核心文件清单及 SHA-256、版本化验收证据和 CI 路径边界检查；对照首批实验及两种独立 module 证明新增实验无需改核心。将 CORE_FROZEN 记录绑定确切提交和全量 CI，完成审查与 Rebase 合并。未达到全部条件不得进入 B；不使用旧诊断、模拟、仅文档或纯合成测试替代。
+1. 保留并复用已通过的第五项 v2 产品准入、真实 Guest、工作区与五实验离线证据；v1 私有回放和跨修订导入拒绝只证明已记录的场景，不扩大为任意跨版本缓存均已验收。
+2. 确定核心维护的可信签名身份、外部信任根、独立审核、持久状态、防回退及恢复策略；审查一次绑定准确 base、候选 tree、清单摘要和路径的安装转换，落实可执行门禁及相应保护。研究中的检查点与 Rebase 协调仅作输入。
+3. 按 [Release 规范](docs/release.md) 落实版本、Tag 唯一性、签名和构建来源证明、静态归档及发布资产重下校验、独立部署授权；处理 CI 重跑与 artifact 的可靠绑定。任何未解决项保持阻塞。
+4. 以最终准确主线完成独立审查、全部 CI、静态归档、离线与真实 Guest 复验，记录绑定提交和证据的 CORE_FROZEN。来源索引、静态或离线身份变化须重新验收。G6 通过后才能推进 F1–F4；F 完成后才能进入 B。发布与部署仍按各自授权和验收执行。
 
 ## 4. F：产品化前端 VNext（2026-12-26 用户新决策）
 
@@ -166,7 +168,7 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 - F0 设计冻结（当前可进行）：完成真实用例盘点、产品 IA、Home/Catalog/Workspace/Evidence/Environment/Access 的功能范围和失败状态，交付原创高保真视觉原型（浅/深、宽/窄），用户检视后冻结视觉和功能边界。仅合成与设计，不修改执行核心，不代表真实功能完成。
 - F1 技术架构与候选前端：A/G6 技术核心通过后，评估并固定前端框架和依赖锁；建立新 UI shell、组件与路由，使用类型化的接口消费现有 product wiring。把现有工作区/运行/存储/授权的实际契约提取为可测适配，不另实现执行器或直接写真实用户历史。独立构建、离线和访问边界；初期合成。完成条件：隔离候选、框架 ADR、组件/键盘/路由/接口契约测试。
-- F2 真实运行/研究工作流：逐条接入当前真实 Registry 和 Supervisor、授权编辑、保存、取消、真实输出、证据与历史/迁移；实现目录、环境诊断、访问控制与用户可理解的失败恢复；四个既有已准入实验全部保持真实正反向验收。同版/跨版身份隔离、旧结果回读与数据回滚；不创建伪造运行指标。
+- F2 真实运行/研究工作流：逐条接入当前真实 Registry 和 Supervisor、授权编辑、保存、取消、真实输出、证据与历史/迁移；实现目录、环境诊断、访问控制与用户可理解的失败恢复；五个既有已准入实验全部保持真实正反向验收。同版/跨版身份隔离、旧结果回读与数据回滚；不创建伪造运行指标。
 - F3 完整产品验收：真实浏览器、窄宽/缩放/明暗/无障碍、性能与资源、错误/偏好/状态恢复；真实 Guest 全量、授权、静态资源、license/source、HTTPS/COOP/COEP、Service Worker 离线、真实登录与拒绝边界。新 UI 发行身份与缓存版本不可照搬旧制品；核心摘要若涉及新适配文件，按独立范围审查与全量 CI 记录新准确冻结身份，不降低 G6。
 - F4 原子切换：用户确认设计与所有适用验收后，更新默认前端发布入口；独立受保护预览先测新候选，以实际静态归档和运行证据验证发布及旧版本回退。保留原发布和数据，未授权不触发正式部署。F 与 A 完整关闭后再进入 B。
 
@@ -208,7 +210,7 @@ Designed、Implemented、Verified（范围/证据）、Merged、Released 分开�
 
 ## 6. Release 治理（2026-12-13）
 
-[Release 规范](docs/release.md) 为唯一发布流程，[CHANGELOG](CHANGELOG.md) 为版本变更记录，[部署手册](docs/cloudflare.md) 为 Cloudflare Pages 操作与回滚说明。发布治理为非竞争性文档任务，不改变 G5.4 → G6 → B 的实施顺序、运行契约或平台冻结范围。
+[Release 规范](docs/release.md) 为唯一发布流程，[CHANGELOG](CHANGELOG.md) 为版本变更记录，[部署手册](docs/cloudflare.md) 为 Cloudflare Pages 操作与回滚说明。发布治理不改变 G6 → F → B 的实施顺序、运行契约或平台冻结范围；F0 可按上述约束并行设计。
 
 G6 退出前不得发布首个正式产品版本。G6 中落实发布门禁的技术实现与验收（准确 main SHA 的全部 CI 作业、静态制品 inventory、版本与签名/证明、Tag 唯一性、授权和部署边界；必要的保护规则经授权启用）。文档规范本身不等同自动化门禁，不降低已有阶段验收。版本准备作为独立 PR，保留 [CF-Pages-Skip]；合并后须以准确 main SHA 的 push CI 验收，再创建不可移动的正式 Tag。静态交付不引入 OCI 镜像；如经明确架构决策引入镜像，必须追加不可变 digest、签名与运行验收。
 
