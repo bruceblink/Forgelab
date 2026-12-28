@@ -1,9 +1,11 @@
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 import zipfile
 
 import preflight as p
@@ -29,6 +31,18 @@ def workflow_receipt():
 
 
 class EvidenceTests(unittest.TestCase):
+    @staticmethod
+    def make_zip(path, data=b"static site", bad_inventory=False):
+        row = dict(path="index.html", size=len(data),
+                   sha256=hashlib.sha256(data).hexdigest())
+        inventory = dict(format=3, build_mode="reference", files=[row], file_count=1,
+                         total_bytes=len(data) + int(bad_inventory))
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("static-site-inventory.json", json.dumps(inventory))
+            archive.writestr("web/dist/index.html", data)
+        return dict(id=300, size_in_bytes=path.stat().st_size,
+                    digest="sha256:" + hashlib.sha256(path.read_bytes()).hexdigest())
+
     def test_exact(self):
         run, jobs = workflow_receipt()
         self.assertEqual(p.exact_runs(SHA, WORKFLOW, run, jobs)["run_id"], RUN_ID)
@@ -93,6 +107,122 @@ class EvidenceTests(unittest.TestCase):
                         artifact["digest"] = "sha256:"+"0"*64
                     with self.assertRaises(ValueError):
                         p.archive_evidence(path, artifact)
+
+    def test_archive_snapshot_survives_source_replacement_and_overwrite(self):
+        for operation in ("replace", "overwrite"):
+            with self.subTest(operation=operation), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "site.zip"
+                artifact = self.make_zip(path, b"original data")
+                with zipfile.ZipFile(path) as original_zip:
+                    inventory_digest = hashlib.sha256(original_zip.read("static-site-inventory.json")).hexdigest()
+                replacement = Path(directory) / "replacement.zip"
+                self.make_zip(replacement, b"modified data")
+                self.assertEqual(path.stat().st_size, replacement.stat().st_size)
+                old_inode = path.stat().st_ino
+                original_contents = p._archive_contents
+
+                def change_source(snapshot, identity):
+                    if operation == "replace":
+                        os.replace(replacement, path)
+                        self.assertNotEqual(old_inode, path.stat().st_ino)
+                    else:
+                        path.write_bytes(replacement.read_bytes())
+                        self.assertEqual(old_inode, path.stat().st_ino)
+                    return original_contents(snapshot, identity)
+
+                with patch.object(p, "_archive_contents", side_effect=change_source):
+                    result = p.archive_evidence(path, artifact)
+                self.assertEqual(result["zip_sha256"], artifact["digest"][7:])
+                self.assertEqual(result["inventory_sha256"], inventory_digest)
+                self.assertEqual(result["bytes"], len(b"original data"))
+
+    def test_archive_rejects_change_during_copy(self):
+        for action in ("truncate", "grow", "overwrite"):
+            with self.subTest(action=action), tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "site.zip"
+                artifact = self.make_zip(path)
+                real_sha256 = p.hashlib.sha256
+                changed = []
+
+                class AlteringHash:
+                    def __init__(self):
+                        self.real = real_sha256()
+
+                    def update(self, data):
+                        self.real.update(data)
+                        if not changed:
+                            changed.append(True)
+                            with path.open("r+b") as target:
+                                if action == "truncate":
+                                    target.truncate(1)
+                                elif action == "grow":
+                                    target.seek(0, os.SEEK_END)
+                                    target.write(b"x")
+                                else:
+                                    target.seek(0)
+                                    target.write(b"x")
+
+                    def hexdigest(self):
+                        return self.real.hexdigest()
+
+                with patch.object(p.hashlib, "sha256", side_effect=AlteringHash):
+                    with self.assertRaisesRegex(ValueError, "ZIP (changed during copy|size mismatch)"):
+                        p.archive_evidence(path, artifact)
+                self.assertTrue(changed)
+
+    def test_archive_rejects_bad_source_and_metadata(self):
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            path = base / "site.zip"
+            artifact = self.make_zip(path)
+            fifo = base / "fifo"
+            os.mkfifo(fifo)
+            link = base / "link"
+            link.symlink_to(path)
+            for invalid in (base / "missing", fifo, link, base):
+                with self.subTest(source=invalid.name), self.assertRaises((ValueError, OSError)):
+                    p.archive_evidence(invalid, artifact)
+            for key, value in (("size_in_bytes", True), ("size_in_bytes", -1),
+                               ("size_in_bytes", p.MAX_ARCHIVE + 1),
+                               ("size_in_bytes", 0), ("digest", "bad"),
+                               ("digest", "sha256:" + "0" * 64)):
+                with self.subTest(field=key, value=value), self.assertRaises(ValueError):
+                    p.archive_evidence(path, dict(artifact, **{key: value}))
+
+    def test_archive_rejects_corruption_and_closes_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "site.zip"
+            bad_inventory = self.make_zip(path, bad_inventory=True)
+            created = []
+            opened = []
+            temporary = p.tempfile.TemporaryFile
+            open_fd = p.os.fdopen
+
+            def capture(*args, **kwargs):
+                result = temporary(*args, **kwargs)
+                created.append(result)
+                return result
+
+            def capture_source(*args, **kwargs):
+                result = open_fd(*args, **kwargs)
+                opened.append(result)
+                return result
+
+            with patch.object(p.tempfile, "TemporaryFile", side_effect=capture), \
+                    patch.object(p.os, "fdopen", side_effect=capture_source):
+                with self.assertRaisesRegex(ValueError, "inventory byte count"):
+                    p.archive_evidence(path, bad_inventory)
+                path.write_bytes(b"corrupt zip")
+                artifact = dict(id=300, size_in_bytes=path.stat().st_size,
+                                digest="sha256:" + hashlib.sha256(path.read_bytes()).hexdigest())
+                with self.assertRaises(zipfile.BadZipFile):
+                    p.archive_evidence(path, artifact)
+                with self.assertRaisesRegex(ValueError, "ZIP digest mismatch"):
+                    p.archive_evidence(path, dict(artifact, digest="sha256:" + "0" * 64))
+            self.assertEqual(len(created), 3)
+            self.assertTrue(all(file.closed for file in created))
+            self.assertEqual(len(opened), 3)
+            self.assertTrue(all(file.closed for file in opened))
 
 
 if __name__ == "__main__":
