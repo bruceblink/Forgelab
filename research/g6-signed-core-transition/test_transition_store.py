@@ -1,4 +1,5 @@
 """Research-only crash/rebase tests with real Git objects and SQLite."""
+from contextlib import closing
 import multiprocessing as mp
 import os
 from pathlib import Path
@@ -51,7 +52,7 @@ class TransitionStoreTests(unittest.TestCase):
         return store.prepare(self.root, self.db, **args)
 
     def read(self):
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             state = db.execute("SELECT current_base,next_sequence FROM state").fetchone()
             rows = db.execute(
                 "SELECT sequence,status,actual_main FROM transitions ORDER BY sequence"

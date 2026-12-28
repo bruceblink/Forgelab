@@ -1,4 +1,5 @@
 """Independent checkpoint tests for rollback detection, not a production trust root."""
+from contextlib import closing
 import sqlite3
 import unittest
 
@@ -16,12 +17,14 @@ class AnchoredTransitionTests(unittest.TestCase):
 
     def backup(self):
         backup = self.db.with_name("backup.db")
-        with sqlite3.connect(self.db) as source, sqlite3.connect(backup) as target:
+        with closing(sqlite3.connect(self.db)) as source, source, \
+                closing(sqlite3.connect(backup)) as target, target:
             source.backup(target)
         return backup
 
     def restore(self, backup):
-        with sqlite3.connect(backup) as source, sqlite3.connect(self.db) as target:
+        with closing(sqlite3.connect(backup)) as source, source, \
+                closing(sqlite3.connect(self.db)) as target, target:
             source.backup(target)
 
     def prepare(self, anchor):
@@ -78,7 +81,7 @@ class AnchoredTransitionTests(unittest.TestCase):
     def test_same_sequence_tampered_history_rejected(self):
         initial = store.checkpoint(self.root, self.db)
         prepared = self.prepare(initial)["checkpoint"]
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             db.execute("UPDATE transitions SET review_id='tampered'")
         with self.assertRaisesRegex(ValueError, "checkpoint mismatch"):
             self.finalize(prepared)
