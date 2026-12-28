@@ -89,3 +89,19 @@ cd research/g6-signed-core-transition
 python3 -B -m unittest -v test_verify.py test_replay_store.py test_transition_store.py test_anchored_transition.py
 python3 -B -O -m unittest -v test_verify.py test_replay_store.py test_transition_store.py test_anchored_transition.py
 ```
+
+## 本机研究增量：响应丢失后的只读恢复证据
+
+基线为 main `f428f5ca538c59f8c1b38e187054bc881afa44f6`。`recovery_evidence.py` 的 `inspect` 供受信任调用方对一次状态变化生成 `RESEARCH_MANUAL_REVIEW_ONLY` 报告：分别接受旧数据库快照、当前数据库、独立可信旧检查点、候选 commit、原始凭证及签名、公钥、外部审核范围和待核验的历史时间。旧快照必须匹配旧检查点，旧状态须匹配外部信任输入。通过真实签名及 Git 对象核查后，只接受一次 PREPARED 或一次 PREPARED→FINALIZED 的精确逻辑变化，保留其他历史记录；Rebase 后核对实际 main 的唯一 parent、tree 和核心清单。额外核查两库的 SQLite 完整性、预期 schema、状态与连续历史一致性，拒绝正在观察期间检测到的库内容、文件身份或 main 变化。
+
+返回结果列明凭证摘要、仓库、公钥摘要、审核 ID、允许路径、候选 tree、核心清单摘要及观察到的状态。**观察到的检查点不是新的可信授权**；报告不更新数据库、检查点或 Git ref，也不能批准恢复。历史时间为调用方提供的断言，不能证明凭证实际被接受的时间或合并者身份。前后读取和文件身份检查无法排除中途变化后恢复；旧锚及其独立性、审核范围、密钥、Git ref 的权威性均需外部验证。SQLite 以 `mode=ro` 与只读事务读取，但活动 WAL 可能涉及 SQLite sidecar 及共享内存，不能将此描述为对文件系统绝无副作用。数据库与外部检查点或 Git 引用不存在共同原子提交；报告也不能证明物理断电行为或外部设施不会同时回退。
+
+本机在 Python 3.12.14、SQLite 3.53.1 和 OpenSSL 3.5.7 下执行真实临时 Git、SQLite 和合成签名测试。普通与优化模式各 56/56 项通过，包含既有回归及 14 项恢复证据场景。工作区 Python 3.14.11 缺少 `_sqlite3`，无法运行 SQLite 相关测试；这不是冻结产品环境或 G6 整体验收。
+
+```sh
+cd research/g6-signed-core-transition
+python3 -B -m unittest -q test_verify.py test_replay_store.py test_transition_store.py test_anchored_transition.py test_recovery_evidence.py
+python3 -B -O -m unittest -q test_verify.py test_replay_store.py test_transition_store.py test_anchored_transition.py test_recovery_evidence.py
+```
+
+正式接入仍需选定真实信任根、独立审核主体、受保护的检查点设施和恢复治理，审查准确核心安装转换并完成产品验收。研究报告不能替代这些条件。

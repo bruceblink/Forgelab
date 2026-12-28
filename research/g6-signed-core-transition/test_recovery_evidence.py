@@ -1,0 +1,217 @@
+"""Read-only lost-response evidence tests using real Git, SQLite and test keys."""
+from pathlib import Path
+import os
+import shutil
+import sqlite3
+import unittest
+from unittest.mock import patch
+
+import recovery_evidence as evidence
+import test_transition_store as previous
+import test_verify as fixture
+import transition_store as store
+import verify as verifier
+
+
+class RecoveryEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.t = previous.TransitionStoreTests("test_prepare_does_not_advance_ref_or_state")
+        self.t.setUp()
+        self.addCleanup(self.t.doCleanups)
+        self.root, self.db = self.t.root, self.t.db
+        self.old = Path(self.t.f.tmp.name) / "old.db"
+        self.anchor = store.checkpoint(self.root, self.db)
+        self.snapshot()
+        self.signature = self.t.f.sign(self.t.payload)
+
+    def snapshot(self):
+        with sqlite3.connect(self.db) as source, sqlite3.connect(self.old) as target:
+            source.backup(target)
+
+    def inspect(self, **overrides):
+        args = dict(root=self.root, old_snapshot=self.old, current_db=self.db,
+                    old_anchor=self.anchor, candidate=self.t.f.candidate,
+                    encoded=self.t.payload, signature=self.signature,
+                    public=self.t.f.public, trust=self.t.f.trust,
+                    asserted_time=fixture.NOW)
+        args.update(overrides)
+        return evidence.inspect(**args)
+
+    def prepared(self):
+        store.prepare_anchored(self.root, self.db, self.t.f.candidate, self.t.payload,
+                               self.signature, self.t.f.public, self.t.approval,
+                               self.anchor, clock=lambda: fixture.NOW)
+
+    def test_prepared_evidence_is_read_only(self):
+        self.prepared()
+        before = (self.old.read_bytes(), self.db.read_bytes(), self.t.f.git("rev-parse", "main"))
+        report = self.inspect()
+        self.assertEqual(report["case"], "PREPARED")
+        self.assertEqual(report["status"], "RESEARCH_MANUAL_REVIEW_ONLY")
+        self.assertIn("not authenticated", report["limitations"])
+        self.assertEqual(report["repository"], self.t.f.trust["repository"])
+        self.assertEqual(report["review_id"], self.t.f.trust["review_id"])
+        self.assertEqual(report["allowed_paths"], sorted(self.t.f.trust["allowed_paths"]))
+        self.assertEqual(report["candidate_tree"], self.t.f.payload["transition"]["candidate_tree"])
+        self.assertEqual(report["new_manifest_sha256"], self.t.f.payload["transition"]["new_manifest_sha256"])
+        self.assertNotEqual(report["old_checkpoint"], report["observed_checkpoint"])
+        self.assertEqual(before, (self.old.read_bytes(), self.db.read_bytes(),
+                                  self.t.f.git("rev-parse", "main")))
+
+    def test_finalized_evidence_for_rebased_commit(self):
+        self.prepared()
+        self.anchor = store.checkpoint(self.root, self.db)
+        self.snapshot()
+        actual = self.t.actual_rebase()
+        self.t.move(actual)
+        store.finalize_anchored(self.root, self.db, self.t.digest, self.anchor)
+        before = (self.old.read_bytes(), self.db.read_bytes())
+        report = self.inspect()
+        self.assertEqual((report["case"], report["actual_main"]), ("FINALIZED", actual))
+        self.assertEqual(before, (self.old.read_bytes(), self.db.read_bytes()))
+
+    def test_invalid_or_missing_external_evidence_rejected(self):
+        self.prepared()
+        for changes in (
+            {"old_anchor": "0" * 64}, {"old_anchor": None},
+            {"signature": b"\0" * 64}, {"encoded": b"{}"},
+            {"asserted_time": fixture.NOW + 100}, {"asserted_time": None},
+            {"old_snapshot": self.db}, {"old_snapshot": self.old.with_name("missing")},
+            {"trust": dict(self.t.f.trust, repository="other")},
+            {"trust": dict(self.t.f.trust, key_sha256="0" * 64)},
+            {"trust": dict(self.t.f.trust, review_id="other")},
+            {"trust": dict(self.t.f.trust, allowed_paths=["scripts/check.py"])},
+        ):
+            with self.subTest(changes=changes), self.assertRaises((ValueError, OSError)):
+                self.inspect(**changes)
+
+    def test_no_change_or_multiple_steps_rejected(self):
+        with self.assertRaisesRegex(ValueError, "single prepare"):
+            self.inspect()
+        self.prepared()
+        actual = self.t.actual_rebase()
+        self.t.move(actual)
+        prepared_anchor = store.checkpoint(self.root, self.db)
+        store.finalize_anchored(self.root, self.db, self.t.digest, prepared_anchor)
+        with self.assertRaisesRegex(ValueError, "single prepare"):
+            self.inspect()
+
+    def test_modified_pending_history_rejected(self):
+        self.prepared()
+        self.anchor = store.checkpoint(self.root, self.db)
+        self.snapshot()
+        actual = self.t.actual_rebase()
+        self.t.move(actual)
+        store.finalize_anchored(self.root, self.db, self.t.digest, self.anchor)
+        with sqlite3.connect(self.db) as db:
+            db.execute("UPDATE transitions SET review_id='tampered'")
+        with self.assertRaisesRegex(ValueError, "single finalize"):
+            self.inspect()
+
+    def test_wrong_main_rejected(self):
+        self.prepared()
+        self.t.move(self.t.f.candidate)
+        with self.assertRaisesRegex(ValueError, "prepared base"):
+            self.inspect()
+
+    def test_main_changes_while_reading_rejected(self):
+        self.prepared()
+        real_main = store.main
+        values = iter([self.t.f.base, self.t.f.candidate])
+        with patch.object(store, "main", side_effect=lambda root: next(values)):
+            with self.assertRaisesRegex(ValueError, "main changed"):
+                self.inspect()
+        self.assertEqual(real_main(self.root), self.t.f.base)
+
+    def test_wal_concurrent_commit_detected(self):
+        self.prepared()
+        with sqlite3.connect(self.db) as db:
+            self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone()[0], "wal")
+        original = verifier.verify
+
+        def mutate_during_verify(*args, **kwargs):
+            with sqlite3.connect(self.db) as db:
+                db.execute("UPDATE transitions SET review_id='concurrent'")
+            return original(*args, **kwargs)
+
+        with patch.object(verifier, "verify", side_effect=mutate_during_verify):
+            with self.assertRaisesRegex(ValueError, "ledger changed"):
+                self.inspect()
+
+    def test_wal_old_snapshot_concurrent_commit_detected(self):
+        self.prepared()
+        with sqlite3.connect(self.old) as db:
+            self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone()[0], "wal")
+        original = verifier.verify
+
+        def mutate_during_verify(*args, **kwargs):
+            with sqlite3.connect(self.old) as db:
+                db.execute("UPDATE state SET next_sequence=99")
+            return original(*args, **kwargs)
+
+        with patch.object(verifier, "verify", side_effect=mutate_during_verify):
+            with self.assertRaisesRegex(ValueError, "old snapshot changed"):
+                self.inspect()
+
+    def test_wal_concurrent_schema_change_detected_in_both_snapshots(self):
+        self.prepared()
+        for path in (self.old, self.db):
+            with self.subTest(snapshot=path.name):
+                with sqlite3.connect(path) as db:
+                    self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone()[0], "wal")
+                original = verifier.verify
+
+                def drop_index_during_verify(*args, **kwargs):
+                    with sqlite3.connect(path) as db:
+                        db.execute("DROP INDEX one_prepared")
+                    return original(*args, **kwargs)
+
+                with patch.object(verifier, "verify", side_effect=drop_index_during_verify):
+                    with self.assertRaisesRegex(ValueError, "unexpected ledger schema"):
+                        self.inspect()
+                with sqlite3.connect(path) as db:
+                    db.execute(store.SCHEMA[2])
+
+    def test_finalized_wrong_main_parent_or_tree_rejected(self):
+        self.prepared()
+        self.anchor = store.checkpoint(self.root, self.db)
+        self.snapshot()
+        actual = self.t.actual_rebase()
+        self.t.move(actual)
+        store.finalize_anchored(self.root, self.db, self.t.digest, self.anchor)
+        self.t.f.git("update-ref", "refs/heads/main", self.t.f.base, actual)
+        with self.assertRaisesRegex(ValueError, "parent mismatch"):
+            self.inspect()
+
+    def test_sqlite_connections_are_read_only(self):
+        db = evidence._open(self.root, self.db)
+        try:
+            with self.assertRaises(sqlite3.OperationalError):
+                db.execute("UPDATE state SET next_sequence=2")
+        finally:
+            db.close()
+
+    def test_schema_tampering_rejected_even_if_rows_match(self):
+        self.prepared()
+        with sqlite3.connect(self.db) as db:
+            db.execute("DROP INDEX one_prepared")
+        with self.assertRaisesRegex(ValueError, "unexpected ledger schema"):
+            self.inspect()
+
+    def test_same_content_file_replacement_detected(self):
+        self.prepared()
+        original = verifier.verify
+
+        def replace_during_verify(*args, **kwargs):
+            replacement = self.db.with_name("replacement.db")
+            shutil.copyfile(self.db, replacement)
+            os.replace(replacement, self.db)
+            return original(*args, **kwargs)
+
+        with patch.object(verifier, "verify", side_effect=replace_during_verify):
+            with self.assertRaisesRegex(ValueError, "snapshot file replaced"):
+                self.inspect()
+
+
+if __name__ == "__main__":
+    unittest.main()
