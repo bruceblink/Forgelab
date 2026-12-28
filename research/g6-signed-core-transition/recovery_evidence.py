@@ -4,8 +4,15 @@ No returned value authorizes a checkpoint or Git update. The supplied historical
 verification time is an assertion to be independently reviewed, not proof of
 when the receipt was accepted or when a merge took place.
 """
+import argparse
+import json
+import os
 from pathlib import Path
+import re
 import sqlite3
+import stat
+import subprocess
+import sys
 
 from replay_store import outside
 import transition_store as transitions
@@ -88,7 +95,8 @@ def inspect(root, old_snapshot, current_db, old_anchor, *, candidate, encoded,
                               trust["current_base"], trust["next_sequence"])
             v.require(oldstate == expected_state, "external trust does not match snapshot")
             v.require(type(asserted_time) is int, "asserted historical time required")
-            result = v.verify(root, candidate, encoded, signature, Path(public), trust,
+            key = public if hasattr(public, "read_bytes") else Path(public)
+            result = v.verify(root, candidate, encoded, signature, key, trust,
                               asserted_time)
             base, seq, receipt = trust["current_base"], trust["next_sequence"], v.sha(encoded)
             v.require(transitions.parent(root, candidate) == base, "single-parent candidate required")
@@ -150,3 +158,108 @@ def inspect(root, old_snapshot, current_db, old_anchor, *, candidate, encoded,
             current.close()
     finally:
         old.close()
+
+
+def _bounded(path, limit):
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+    with os.fdopen(fd, "rb") as source:
+        info = os.fstat(source.fileno())
+        v.require(stat.S_ISREG(info.st_mode), "input must be a regular file")
+        v.require(info.st_size <= limit, "input exceeds size limit")
+        data = source.read(limit + 1)
+    v.require(len(data) <= limit, "input exceeds size limit")
+    return data
+
+
+def _trust(data):
+    record = json.loads(data, object_pairs_hook=v.unique)
+    required = {"repository", "key_sha256", "current_base", "next_sequence",
+                "review_id", "allowed_paths"}
+    v.require(type(record) is dict and set(record) == required, "trust schema")
+    repository = record["repository"]
+    v.require(type(repository) is str and len(repository) <= 200 and
+              re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repository),
+              "invalid repository")
+    v.require(type(record["key_sha256"]) is str and
+              re.fullmatch(r"[0-9a-f]{64}", record["key_sha256"]), "invalid trust key digest")
+    v.require(type(record["current_base"]) is str and
+              v.OID.fullmatch(record["current_base"]), "invalid trusted base")
+    sequence = record["next_sequence"]
+    v.require(type(sequence) is int and 0 < sequence < 2**63-1, "invalid sequence")
+    review = record["review_id"]
+    v.require(type(review) is str and 0 < len(review) <= 256 and
+              all(32 <= ord(char) < 127 for char in review), "invalid review identity")
+    paths = record["allowed_paths"]
+    v.require(type(paths) is list and 0 < len(paths) <= 1024 and
+              all(type(path) is str and 0 < len(path.encode("utf-8")) <= 4096
+                  for path in paths), "invalid allowed paths")
+    for path in paths:
+        v.safe_path(path)
+    v.require(len(set(paths)) == len(paths), "duplicate allowed path")
+    return record
+
+
+class _KeySnapshot:
+    def __init__(self, contents):
+        self.contents = contents
+
+    def read_bytes(self):
+        return self.contents
+
+
+def _require_git_version():
+    output = subprocess.check_output(["git", "--version"], stderr=subprocess.PIPE,
+                                     timeout=10)
+    match = re.fullmatch(rb"git version ([0-9]+)\.([0-9]+)\.([0-9]+)\n?", output)
+    v.require(match is not None, "unsupported or unrecognized Git version")
+    version = tuple(int(part) for part in match.groups())
+    v.require(version >= (2, 56, 1), "Git 2.56.1 or newer required")
+    return ".".join(str(part) for part in version)
+
+
+def _error_detail(exc):
+    return json.dumps(str(exc), ensure_ascii=True)[1:-1][:512]
+
+
+def _cli(argv=None):
+    parser = argparse.ArgumentParser(description="Offline research evidence; output does not grant approval.")
+    for name in ("root", "old-snapshot", "current-db", "old-anchor", "candidate",
+                 "receipt", "signature", "public-key", "trust", "asserted-time"):
+        parser.add_argument("--" + name, required=True)
+    args = parser.parse_args(argv)
+    try:
+        # Git object and ref lookups must use the explicitly selected repository
+        # and must never trigger a partial-clone network fetch. This affects only
+        # this CLI process; callers of the import API keep control of their env.
+        for name in tuple(os.environ):
+            if name.startswith("GIT_"):
+                del os.environ[name]
+        os.environ.update({"GIT_NO_LAZY_FETCH": "1", "GIT_TERMINAL_PROMPT": "0",
+                           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull})
+        git_version = _require_git_version()
+        trust = _trust(_bounded(outside(args.root, args.trust), 65536))
+        encoded = _bounded(args.receipt, 1024 * 1024)
+        signature = _bounded(args.signature, 64)
+        v.require(len(signature) == 64, "invalid signature size")
+        public = _KeySnapshot(_bounded(args.public_key, 4096))
+        v.require(v.OID.fullmatch(args.candidate), "invalid candidate")
+        transitions._anchor(args.old_anchor)
+        v.require(re.fullmatch(r"[1-9][0-9]{0,18}", args.asserted_time),
+                  "invalid asserted time")
+        report = inspect(args.root, args.old_snapshot, args.current_db, args.old_anchor,
+                         candidate=args.candidate, encoded=encoded, signature=signature,
+                         public=public, trust=trust, asserted_time=int(args.asserted_time))
+        report["limitations"] += (" Trust, checkpoint and local repository provenance are "
+                                  "external inputs, not independently authenticated. "
+                                  "SQLite WAL may access or create sidecar files; signature "
+                                  "verification uses temporary files.")
+        report["git_version"] = git_version
+        print(json.dumps(report, ensure_ascii=True, sort_keys=True))
+        return 0
+    except Exception as exc:
+        print("recovery evidence rejected: " + _error_detail(exc), file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(_cli())
