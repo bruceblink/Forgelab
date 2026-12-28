@@ -8,6 +8,10 @@
 
 归档检查绑定准确 Browser Runtime run ID、SHA、仓库和完整 artifact 名称；验证下载 ZIP 摘要、成员唯一性、普通文件类型、有限解压大小、清单完整集合及每个文件的大小和 SHA-256。不执行或解包其中程序。最终再次核验 main SHA，防止处理中目标变化。全部通过只输出 TECHNICAL_CANDIDATE_EVIDENCE_ONLY，不代表 Release CI_VERIFIED 或 CORE_FROZEN。现行产品静态验证器对源码、Runner 与 notice 的独立复核仍不可替代。
 
+归档读取先以不跟随最终符号链接的方式打开普通文件，按声明大小和 576 MiB 压缩输入上限流式复制到私有临时快照，并在复制时核对字节数和归档摘要；ZIP 清单及成员只从该快照读取。原路径在复制后被替换或原地改写不会使另一份归档混入已核验摘要；复制期间检测到文件变化、长度或摘要不符即拒绝。结果只绑定实际核验的快照，不证明原路径此后未变化。临时目录、宿主及同权限进程仍属信任边界，临时文件占用磁盘并在上下文结束时清理。压缩大小、单成员和展开总量各有上限，这些上限不构成成员数量或 CPU 时间的完整预算。该机制不替代上游制品身份、签名、重跑 attempt 绑定或发布授权。
+
+本机在 Python 3.14.11 下以合成 ZIP 运行普通和优化模式各 9/9 项回归，覆盖等长自洽归档的路径替换、原 inode 改写、复制期间内容变化、无效输入和异常清理；这些是预检研究证据，不是正式发布验收。
+
 2026-12-26 实测：main `68103e7a17424e3f7621c1a29f8b671c502a9f27`，tree `74cfca0fac3e604aa30ddae2d3e2be615b705a81`。[CI 51941315235](https://github.com/bruceblink/forgelab/actions/runs/51941315235) 和 [Browser Runtime 51941315264](https://github.com/bruceblink/forgelab/actions/runs/51941315264) 均 attempt 1，通过实际 4 项作业、78 项步骤（含预期跳过的 PR 专用步骤）。Artifact 17910587909 的 ZIP SHA-256 为 `e480b1fd8b3b029e8c9b5aa9ac1f637613e0c776dc7996697f52731bdf7f5a2b`。实际 57 文件/144217878 字节全部复验，inventory SHA-256 `75e5fc4316dd6c1fcbe727b312f12e23da3ad76d9006af965f06bb75b3877db2`。Python 3.13.18 执行 5 项测试（含多个否定子用例）及优化模式均通过；不代表冻结 Python 3.14.11 或新增产品运行测试。
 
 ```sh

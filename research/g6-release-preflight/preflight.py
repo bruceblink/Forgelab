@@ -4,11 +4,13 @@ import argparse
 import base64
 import hashlib
 import json
+import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
 import subprocess
 import sys
+import tempfile
 import zipfile
 
 REPO = "bruceblink/forgelab"
@@ -73,6 +75,7 @@ DIGEST = re.compile(r"[0-9a-f]{64}")
 SHA = re.compile(r"[0-9a-f]{40}")
 MAX_MEMBER = 25 * 1024 * 1024
 MAX_TOTAL = 512 * 1024 * 1024
+MAX_ARCHIVE = MAX_TOTAL + 64 * 1024 * 1024
 
 
 def require(ok, detail):
@@ -159,12 +162,8 @@ def artifact_identity(sha, run_id, artifact):
     return value[7:]
 
 
-def archive_evidence(path, artifact):
-    require(path.stat().st_size == artifact["size_in_bytes"], "ZIP size mismatch")
-    with path.open("rb") as file:
-        require(hashlib.file_digest(file, "sha256").hexdigest() == artifact["digest"][7:],
-                "ZIP digest mismatch")
-    with zipfile.ZipFile(path) as archive:
+def _archive_contents(snapshot, artifact):
+    with zipfile.ZipFile(snapshot) as archive:
         members = {i.filename: i for i in archive.infolist()}
         require(len(members) == len(archive.infolist()), "duplicate ZIP member")
         require(all(not i.is_dir() and stat.S_IFMT(i.external_attr >> 16) in (0, stat.S_IFREG)
@@ -198,6 +197,42 @@ def archive_evidence(path, artifact):
         return {"artifact_id": artifact["id"], "zip_sha256": artifact["digest"][7:],
                 "inventory_sha256": hashlib.sha256(raw).hexdigest(),
                 "files": len(rows), "bytes": total}
+
+
+def archive_evidence(path, artifact):
+    """Copy and verify one bounded input, then parse only the private snapshot."""
+    expected_size = artifact["size_in_bytes"]
+    digest = artifact["digest"]
+    require(type(expected_size) is int and 0 <= expected_size <= MAX_ARCHIVE,
+            "invalid or oversized ZIP")
+    require(type(digest) is str and re.fullmatch(r"sha256:[0-9a-f]{64}", digest),
+            "missing artifact SHA-256")
+    identity = {"id": artifact["id"], "digest": digest}
+    fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    with os.fdopen(fd, "rb") as source:
+        before = os.fstat(source.fileno())
+        require(stat.S_ISREG(before.st_mode), "ZIP must be a regular file")
+        require(before.st_size == expected_size, "ZIP size mismatch")
+        with tempfile.TemporaryFile(mode="w+b") as snapshot:
+            seen = 0
+            hasher = hashlib.sha256()
+            while True:
+                block = source.read(min(1024 * 1024, expected_size - seen + 1))
+                if not block:
+                    break
+                seen += len(block)
+                require(seen <= expected_size, "ZIP size mismatch")
+                snapshot.write(block)
+                hasher.update(block)
+            after = os.fstat(source.fileno())
+            require((before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns,
+                     before.st_ctime_ns) ==
+                    (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns,
+                     after.st_ctime_ns), "ZIP changed during copy")
+            require(seen == expected_size, "ZIP size mismatch")
+            require(hasher.hexdigest() == digest[7:], "ZIP digest mismatch")
+            snapshot.seek(0)
+            return _archive_contents(snapshot, identity)
 
 
 def live(sha, ci_id, browser_id, artifact_id, archive):
