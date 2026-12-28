@@ -1,4 +1,5 @@
 """Read-only lost-response evidence tests using real Git, SQLite and test keys."""
+from contextlib import closing
 from pathlib import Path
 import json
 import os
@@ -28,7 +29,8 @@ class RecoveryEvidenceTests(unittest.TestCase):
         self.signature = self.t.f.sign(self.t.payload)
 
     def snapshot(self):
-        with sqlite3.connect(self.db) as source, sqlite3.connect(self.old) as target:
+        with closing(sqlite3.connect(self.db)) as source, source, \
+                closing(sqlite3.connect(self.old)) as target, target:
             source.backup(target)
 
     def inspect(self, **overrides):
@@ -106,7 +108,7 @@ class RecoveryEvidenceTests(unittest.TestCase):
         actual = self.t.actual_rebase()
         self.t.move(actual)
         store.finalize_anchored(self.root, self.db, self.t.digest, self.anchor)
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             db.execute("UPDATE transitions SET review_id='tampered'")
         with self.assertRaisesRegex(ValueError, "single finalize"):
             self.inspect()
@@ -128,12 +130,12 @@ class RecoveryEvidenceTests(unittest.TestCase):
 
     def test_wal_concurrent_commit_detected(self):
         self.prepared()
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone()[0], "wal")
         original = verifier.verify
 
         def mutate_during_verify(*args, **kwargs):
-            with sqlite3.connect(self.db) as db:
+            with closing(sqlite3.connect(self.db)) as db, db:
                 db.execute("UPDATE transitions SET review_id='concurrent'")
             return original(*args, **kwargs)
 
@@ -143,12 +145,12 @@ class RecoveryEvidenceTests(unittest.TestCase):
 
     def test_wal_old_snapshot_concurrent_commit_detected(self):
         self.prepared()
-        with sqlite3.connect(self.old) as db:
+        with closing(sqlite3.connect(self.old)) as db, db:
             self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone()[0], "wal")
         original = verifier.verify
 
         def mutate_during_verify(*args, **kwargs):
-            with sqlite3.connect(self.old) as db:
+            with closing(sqlite3.connect(self.old)) as db, db:
                 db.execute("UPDATE state SET next_sequence=99")
             return original(*args, **kwargs)
 
@@ -160,19 +162,19 @@ class RecoveryEvidenceTests(unittest.TestCase):
         self.prepared()
         for path in (self.old, self.db):
             with self.subTest(snapshot=path.name):
-                with sqlite3.connect(path) as db:
+                with closing(sqlite3.connect(path)) as db, db:
                     self.assertEqual(db.execute("PRAGMA journal_mode=WAL").fetchone()[0], "wal")
                 original = verifier.verify
 
                 def drop_index_during_verify(*args, **kwargs):
-                    with sqlite3.connect(path) as db:
+                    with closing(sqlite3.connect(path)) as db, db:
                         db.execute("DROP INDEX one_prepared")
                     return original(*args, **kwargs)
 
                 with patch.object(verifier, "verify", side_effect=drop_index_during_verify):
                     with self.assertRaisesRegex(ValueError, "unexpected ledger schema"):
                         self.inspect()
-                with sqlite3.connect(path) as db:
+                with closing(sqlite3.connect(path)) as db, db:
                     db.execute(store.SCHEMA[2])
 
     def test_finalized_wrong_main_parent_or_tree_rejected(self):
@@ -194,9 +196,35 @@ class RecoveryEvidenceTests(unittest.TestCase):
         finally:
             db.close()
 
+    def test_open_closes_connection_when_initialization_fails(self):
+        for statement in ("PRAGMA query_only=ON", "BEGIN"):
+            with self.subTest(statement=statement):
+                real = sqlite3.connect(self.db, isolation_level=None)
+                self.addCleanup(real.close)
+
+                class FailingConnection:
+                    closed = False
+
+                    def execute(self, sql):
+                        if sql == statement:
+                            raise sqlite3.OperationalError("synthetic initialization failure")
+                        return real.execute(sql)
+
+                    def close(self):
+                        self.closed = True
+                        real.close()
+
+                connection = FailingConnection()
+                with patch.object(evidence.sqlite3, "connect", return_value=connection):
+                    with self.assertRaisesRegex(sqlite3.OperationalError, "synthetic initialization failure"):
+                        evidence._open(self.root, self.db)
+                self.assertTrue(connection.closed)
+                with self.assertRaises(sqlite3.ProgrammingError):
+                    real.execute("SELECT 1")
+
     def test_schema_tampering_rejected_even_if_rows_match(self):
         self.prepared()
-        with sqlite3.connect(self.db) as db:
+        with closing(sqlite3.connect(self.db)) as db, db:
             db.execute("DROP INDEX one_prepared")
         with self.assertRaisesRegex(ValueError, "unexpected ledger schema"):
             self.inspect()

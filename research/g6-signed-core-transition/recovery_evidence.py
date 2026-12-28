@@ -24,9 +24,13 @@ def _open(root, path):
     v.require(path.is_file(), "missing snapshot")
     db = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True,
                          isolation_level=None, timeout=1)
-    db.execute("PRAGMA query_only=ON")
-    db.execute("BEGIN")
-    return db
+    try:
+        db.execute("PRAGMA query_only=ON")
+        db.execute("BEGIN")
+        return db
+    except BaseException:
+        db.close()
+        raise
 
 
 def _rows(db):
