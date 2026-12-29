@@ -18,7 +18,9 @@ WIP=1 实现切片；并行只允许 F0 只读设计与 A 原有验收。A 未�
 
 ## 2. 当前事实与冻结状态
 
-2026-12-29 同步主线至 `f069147bc80dac2c6162f7287e8f3e6a0249d061`，Git Tree `2e10df184a43e39d5812d470223df05f3b1b1501`。G6 已合入离线恢复证据工具、归档快照修复、Python 3.14 SQLite 连接清理和 ZIP 元数据预算。最后一项合并后远端开放 PR 为 0。相关合并记录见 [PR #93](https://github.com/bruceblink/Forgelab/pull/93)、[PR #94](https://github.com/bruceblink/Forgelab/pull/94)、[PR #95](https://github.com/bruceblink/Forgelab/pull/95) 和 [PR #96](https://github.com/bruceblink/Forgelab/pull/96)。
+2026-12-29 本次 F1-C 实现基线为 `a7ca1c0e2f0de8514e73ba5db766b2bcf5b720b2`，Git Tree 为 `e4021fc5f5826a56f71e2b3d74d2fbc83a311e1f`。F1-A 至 F1-C 的隔离研究实现已完成本机验证。正式产品接线和发布尚未验收。
+
+G6 历史核查基线为 `f069147bc80dac2c6162f7287e8f3e6a0249d061`，Git Tree 为 `2e10df184a43e39d5812d470223df05f3b1b1501`。G6 已合入离线恢复证据工具、归档快照修复、Python 3.14 SQLite 连接清理和 ZIP 元数据预算。最后一项合并后远端开放 PR 为 0。相关合并记录见 [PR #93](https://github.com/bruceblink/Forgelab/pull/93)、[PR #94](https://github.com/bruceblink/Forgelab/pull/94)、[PR #95](https://github.com/bruceblink/Forgelab/pull/95) 和 [PR #96](https://github.com/bruceblink/Forgelab/pull/96)。
 
 本次按负责人要求在本机使用 Python 3.14.11 验收。固定输入重新构建 5 个实验与 57 个静态文件，共 144,217,878 字节。静态清单 SHA-256 为 `75e5fc4316dd6c1fcbe727b312f12e23da3ad76d9006af965f06bb75b3877db2`。产品构建输入对应 `9d0405af60ee998ca28d6e9d3d52b5276f0df8d1`，之后至 `f069147` 的差异仅涉及发布预检研究的三个文件。主线核心清单校验通过，共 262 个文件。
 
@@ -187,7 +189,7 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 只重新设计浏览器产品壳。旧 UI 作为回归基线保留；现有运行时、Go/Unkernel、Manifest、生成 Registry、Module Builder、Worker、预算与真实验收门禁不降低。新候选静态应用先在同仓库隔离目录（候选 `web-next/`）开发，不另建远程仓库、不修改生产 Pages 入口。全部产品设计以 [DESIGN.md](DESIGN.md) 为准。
 
 - F0 设计冻结（2026-12-29，DESIGN_FROZEN）：已完成真实用例盘点、六个产品区域、功能范围和失败状态、原创高保真明暗主题及四视口原型。负责人已评审确认 V8.1 视觉、布局和功能边界。见下方 [F0 设计冻结回执](#f0-设计冻结回执)。仅冻结设计和合成交互，不代表真实功能完成。
-- F1 技术架构与候选前端（下一阶段，尚未启动实现）：A/G6 技术核心通过后，评估并固定前端框架和依赖锁；建立新 UI shell、组件与路由，使用类型化的接口消费现有 product wiring。把现有工作区/运行/存储/授权的实际契约提取为可测适配，不另实现执行器或直接写真实用户历史。独立构建、离线和访问边界；初期合成。完成条件：隔离候选、框架 ADR、组件/键盘/路由/接口契约测试。
+- F1 技术架构与候选前端（隔离研究已实现并通过本机验证）。评估并固定前端框架和依赖锁，建立界面框架、组件与路由，使用类型化接口读取现有 product wiring。把工作区、运行、存储和授权的现有接口整理为可测适配，不另实现执行器或直接写真实用户历史。独立构建并核验离线和访问边界，初期使用合成数据。完成条件为隔离候选、框架 ADR 和组件、键盘、路由、接口测试。正式产品接线和发布仍未验收。
 - F2 真实运行/研究工作流：逐条接入当前真实 Registry 和 Supervisor、授权编辑、保存、取消、真实输出、证据与历史/迁移；实现目录、环境诊断、访问控制与用户可理解的失败恢复；五个既有已准入实验全部保持真实正反向验收。同版/跨版身份隔离、旧结果回读与数据回滚；不创建伪造运行指标。
 - F3 完整产品验收：真实浏览器、窄宽/缩放/明暗/无障碍、性能与资源、错误/偏好/状态恢复；真实 Guest 全量、授权、静态资源、license/source、HTTPS/COOP/COEP、Service Worker 离线、真实登录与拒绝边界。新 UI 发行身份与缓存版本不可照搬旧制品；核心摘要若涉及新适配文件，按独立范围审查与全量 CI 记录新准确冻结身份，不降低 G6。
 - F4 原子切换：用户确认设计与所有适用验收后，更新默认前端发布入口；独立受保护预览先测新候选，以实际静态归档和运行证据验证发布及旧版本回退。保留原发布和数据，未授权不触发正式部署。F 与 A 完整关闭后再进入 B。
@@ -198,8 +200,21 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 - 设计基准：[V8.1 HTML 原型](research/f0-frontend-prototype-v8-1/ForgeLab-F0-V8.html)，SHA-256 `833362a78b442d5bef4607641f151f846da917f3969046da687394ce06035fe7`；[令牌](research/f0-frontend-prototype-v8-1/tokens.json)、[组件规范](research/f0-frontend-prototype-v8-1/V8-original-review.md)、[补验报告与复跑说明](research/f0-frontend-prototype-v8-1/README.md)、[实际截图索引](research/f0-frontend-prototype-v8-1/screenshots.html)、[完整性清单](research/f0-frontend-prototype-v8-1/SHA256SUMS)。归档中的原始评审报告保留历史状态，本回执记录后续批准，不修改原始证据。
 - Chromium 161.0.8219.4、Playwright 1.66.1，1440×900、1280×800、768×1024、390×844 四个视口，浅色/深色，100%/200% 根字号，六个区域：96/96 布局组合；50/50 主交互、5/5 补充交互，合计 55/55，含五项实验各四种合成运行终态、移动触摸关键操作、键盘焦点以及合成证据导出。56 张实际 PNG。主测试无页面 JavaScript 错误、无 HTTP/HTTPS 外部请求。浏览器验收范围不包括真实浏览器 UI 缩放、全量 WCAG 审计、实体 iOS Safari、Firefox、真实 Guest、真实持久化或生产接线。
-- 归档 PR 准确 head `d0f79a563abe71470426db35670a7e9e7605c22e`：[CI](https://github.com/bruceblink/Forgelab/actions/runs/52447618719) 的 native-reference、web、contract-reference 和 [Browser Runtime](https://github.com/bruceblink/Forgelab/actions/runs/52447618738) 的 browser 均实际通过（4/4）；合并后 Git Tree 与已通过 PR 完全一致。准确归档提交的 main push CI 独立运行，其结果须另行回读记录，不以 PR 结果替代。
-- G6 保持 CORE_FROZEN；F0 DESIGN_FROZEN 是视觉和功能边界决策，不是 F1–F4 真实功能或发布验收。下一步只进行 F1 架构评估与隔离候选设计，保留唯一 product wiring、五项实际注册实验、真实授权及所有运行时门禁。
+- 归档 PR 准确 head `d0f79a563abe71470426db35670a7e9e7605c22e`。该提交的 [CI](https://github.com/bruceblink/Forgelab/actions/runs/52447618719) 中的 native-reference、web、contract-reference 作业和 [Browser Runtime](https://github.com/bruceblink/Forgelab/actions/runs/52447618738) 中的 browser 作业均已通过（4/4）。合并后 Git Tree 与已通过 PR 完全一致。准确归档提交 `612368bd9f621fd8b420104147faf575baa8708b` 的 main push [CI](https://github.com/bruceblink/forgelab/actions/runs/52450826703) 和 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/52450826724) 也已通过，共 4/4 作业。
+- G6 保持 CORE_FROZEN，F0 DESIGN_FROZEN 是视觉和功能边界决策。F1 隔离研究进度见下方回执。保留唯一 product wiring、五项实际注册实验、真实授权和现有运行验收要求。
+
+### F1 隔离候选进度回执
+
+[候选说明与复验命令](research/f1-frontend-architecture/README.md) 记录架构决策、运行边界和各阶段证据。F1-A 实现只读目录，F1-B 实现运行、工作区和访问适配，F1-C 实现界面框架、导航和目录筛选。三者均在独立研究目录验证，未接入真实执行、用户写入或登录。
+
+- F1-A 主线为 `ac6681f0fe8086fdee8b6993124400524ca66deb`，Tree 为 `203c189ed4c48bffb3e20263ebf8cea5aba71167`。Node 8/8、Chromium 布局 32/32。该准确提交的 [CI](https://github.com/bruceblink/forgelab/actions/runs/52459121576) 和 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/52459121626) 共 4/4 作业通过。现有 CI 未调用 F1 候选测试。
+- F1-B 主线为 `16f6ff8e97d6ae0ab3183bff648862b15ca9a5d0`，Tree 为 `3890123fc6ce99259e24e08ef7fac4db584208f2`。本机 Node 37/37、Chromium 布局 32/32。准确主线 [CI](https://github.com/bruceblink/forgelab/actions/runs/52544879126) 已通过 3/3 作业，[Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/52544879128) 已通过 1/1。
+- F1-C 主线为 `a7ca1c0e2f0de8514e73ba5db766b2bcf5b720b2`，Tree 为 `e4021fc5f5826a56f71e2b3d74d2fbc83a311e1f`。本机 Node 41/41、Chromium 布局 96/96。准确主线 [CI](https://github.com/bruceblink/forgelab/actions/runs/52546916537) 已通过 3/3 作业，[Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/52546916539) 已通过 1/1。布局覆盖六区域、四视口、明暗主题和 16/32 px 根字号，未测试浏览器界面缩放。
+- F1-C 支持按完整摘要恢复选择、筛选和键盘焦点操作。构建时读取真实目录，适配负例使用合成数据和既有记录，页面未接入真实执行。收藏仅在当前标签页内有效。已加载页面可离线导航，候选无存储调用、Worker 或外部请求。首次离线加载和刷新未验收。从 F1-C 准确提交干净导出后，离线安装和构建通过，HTML、JS、CSS 与本机产物一致。Chromium 161.0.8219.4 另跑布局 96/96。
+- F1-B 和 F1-C 验证使用 Node.js 24.22.3、pnpm 12.24.0、TypeScript 5.9.3、Vite 8.4.0。浏览器测试使用 Python 3.14.11、Playwright Python 1.65.2 和无头 Chromium 159.0.8154.6。冻结安装、严格类型检查和构建通过。
+- F1-B 和 F1-C 的现有主线工作流验证原产品，未包含 F1 候选测试。
+- 262 个核心文件的摘要保持不变，核心清单测试 15/15、环境测试 18/18 通过。F1-A 基线 `ac6681f` 的 CI 归档 18120017651 和 F1-C 主线 CI 归档 18155579624 均已分别核验 ZIP 摘要。两份归档解压后，57 个静态文件逐一比较，内容完全相同，共 144,217,878 字节。两份静态清单也逐字节相同。清单 SHA-256 为 `75e5fc4316dd6c1fcbe727b312f12e23da3ad76d9006af965f06bb75b3877db2`。在独立目录以临时端口 14783 复验原产品，Web 单测 85/85，`pnpm run test:browser` 全套 39/39。此结果不能代表新界面的真实 Guest 验收。
+- F2 正式接线前需专项审查候选路径、核心清单迁移和验收范围。可先审查 `web-next/` 的独立构建、现有产品接线及受限预览范围。当前检查器将未知顶层路径归为核心文件，普通 PR 会拒绝新增该路径。审查失败时停止候选迁移，保留现有产品入口和数据。检查器、CI、核心清单与冻结身份保持不变，不从研究目录发布产品。
 
 ## 4.1 B：冻结后的唯一日常开发路线
 
