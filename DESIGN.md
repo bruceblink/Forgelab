@@ -1,6 +1,6 @@
 # ForgeLab Product Frontend VNext
 
-状态：新的产品化前端设计目标，2026-12-26。用户要求彻底重写前端设计，使 ForgeLab 成为完整、SaaS 风格的产品，而非实验网页或旧 UI 换皮。此文件定义产品与交互；执行顺序和验收状态由 [唯一开发计划](DEVELOPMENT_PLAN.md) 维护，Runner 语义由 [统一 Runner Contract](runner/contract/contract.md) 决定。
+状态：2026-12-29，F0 视觉设计与功能边界经项目负责人评审确认，冻结基准为 [V8.1 高保真可交互原型](research/f0-frontend-prototype-v8-1/ForgeLab-F0-V8.html)。F1–F4 尚未验收；合成演示不是正式产品或真实执行验收。用户要求彻底重写前端设计，使 ForgeLab 成为完整、SaaS 风格的产品，而非实验网页或旧 UI 换皮。此文件定义产品与交互；执行顺序和验收状态由 [唯一开发计划](DEVELOPMENT_PLAN.md) 维护，Runner 语义由 [统一 Runner Contract](runner/contract/contract.md) 决定。
 
 ## 1. 产品定位
 
@@ -16,7 +16,7 @@ SaaS 风格描述的是产品完成度、现代信息架构、可信交互和视
 - [product.mjs](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/runtime/product.mjs) 已提供唯一生成 Registry、AssetCatalog、WorkspaceSelection、Supervisor 和 Worker 实际接线。新前端不能重复实现执行协议、另编测试 runner、用宿主替代 Guest 或从界面授予成功。
 - [workspace-selection.mjs](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/runtime/workspace-selection.mjs)、[supervisor.mjs](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/runtime/supervisor.mjs)、[verified-guest.mjs](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/runtime/verified-guest.mjs) 定义实际选择、授权、执行、结果校验和生命周期。新视图只消费已验证事实。
 - [auth.ts](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/auth.ts) 使用现有 Keystone 身份桥接及可选 Auth0，静态 UI 门控不是服务端授权。不得在新界面伪造管理员角色、付费权益、可信远端结果或生产登录验收。
-- G6 仍未冻结。当前 [PR #81](https://github.com/bruceblink/forgelab/pull/81) 是独立双版本私有 Guest 实验，不是新产品 UI 或新实验注册。正式 UI 重写不得改动该候选和正在验收的核心。
+- 2026-12-26 的历史核查中，[PR #81](https://github.com/bruceblink/forgelab/pull/81) 是独立双版本私有 Guest 实验，不是新产品 UI 或新实验注册。2026-12-29，[PR #99](https://github.com/bruceblink/forgelab/pull/99) 合并至 `cbebcfd3711f173d1934cf4203e2ccf8623e77e8`，G6 冻结回执生效，状态为 CORE_FROZEN，实际已注册五项实验。F0 原型继承该固定基线的注册身份与唯一接线契约，正式 UI 重写不得修改已冻结核心。
 
 保留实际运行时、现有静态发布版本、现有数据与可复核旧视图证据。界面结构、布局、导航、视觉令牌和组件可以彻底重新设计，不以旧 CSS、旧参考图或旧模板为约束。新前端先作为同一仓库隔离候选项目（候选路径 `web-next/`，具体框架和分包在 F1 评估决定），不创建新远端仓库，不改变现有 Pages 生产入口。
 
@@ -56,6 +56,15 @@ SaaS 风格描述的是产品完成度、现代信息架构、可信交互和视
 - VNext 高保真原型须覆盖主页、实验目录、一个工作区和一次证据查询五种状态（空白/加载/执行/通过/失败或取消），提供明暗主题方向和实际窄宽布局。原型合成数据明确标注，用户先评审视觉、布局和工作流，不合并为默认产品入口。
 - 页面/组件不是功能完成证据。设计、合成演示、真实浏览器可用性、真实 Guest/持久化、真实发布必须分别验收。
 
+### F0 冻结设计基准（2026-12-29）
+
+- 以 [V8.1 原型](research/f0-frontend-prototype-v8-1/ForgeLab-F0-V8.html)、[设计令牌](research/f0-frontend-prototype-v8-1/tokens.json)、[组件与交互规范](research/f0-frontend-prototype-v8-1/V8-original-review.md) 和 [浏览器补验报告](research/f0-frontend-prototype-v8-1/README.md) 构成统一设计基准；组件规范中历史待验证描述以补验报告和本冻结回执为准。原型文件沿用测试包文件名，字节 SHA-256 为 `833362a78b442d5bef4607641f151f846da917f3969046da687394ce06035fe7`。
+- 初始路由为 Experiment Catalog，保留独立 Workspace Home 和其余四个产品区域：Experiment Workspace、Runs & Evidence、Environment & System、Account & Access / Administrator。桌面、平板、手机按任务重排；明暗主题和系统跟随、键盘焦点、错误及空状态以实际评审原型为准。
+- 固定注册快照为 `go-errgroup-cancellation@v2`、`g3-real-module-reference@candidate-20261209`、`go-sqldb-stage01@candidate-20261209`、`go-sqldb-stage05@candidate-20261209`、`go-sample-summary@v2`。仅首项的 `src/taskgroup/run.go` 可编辑，其他四项只读。未来实现应读取真实注册和授权，不复制原型硬编码快照作为实际授权源。
+- 合成运行及证据只能用于交互预览。原型导出标记 `synthetic=true`、`verified=false`、`effective_module_sha256=null`；不写真实用户历史、不执行真实 Guest、不推断真实环境、登录或管理员权限。
+- [真实 Chromium 截图索引](research/f0-frontend-prototype-v8-1/screenshots.html)、[96 项布局与 50 项主交互结果](research/f0-frontend-prototype-v8-1/evidence/acceptance.json)、[5 项补充交互结果](research/f0-frontend-prototype-v8-1/evidence/supplemental.json) 和 [完整性清单](research/f0-frontend-prototype-v8-1/SHA256SUMS) 保留评审原始证据。原型测试通过范围为指定视口和根字号模拟，不代表原生浏览器缩放、全部 WCAG 审核、真实 Guest 或生产验收。
+- F1–F4 必须保留唯一 product wiring、运行契约、现有发布入口和冻结核心，逐阶段独立验收。不得将归档 HTML 直接用作生产入口。
+
 ## 5. 交互与前端架构边界
 
 前端应有独立的表示层、可用性状态、类型化的 UI-to-runtime 接口、视图模型、查询/路由、存储适配和授权显示，不重写单一运行核心。
@@ -70,7 +79,7 @@ SaaS 风格描述的是产品完成度、现代信息架构、可信交互和视
 ## 6. 验收要求
 
 - 视觉：真实 1440/1280/768/390 视口及明暗主题、200% 文本缩放；首屏可发现主要操作、无根横向溢出、键盘导航、焦点归还、长名和错误，不能仅固定像素快照。目标操作可见反馈及对比度按实际测量，Core Web Vitals 与实际主线程任务、资源/代码拆分、包体不退化；候选目标非当前测量事实。
-- 业务：实验目录只显示正确可操作身份；授权编辑、运行/取消、切换、不重复、错误恢复、数据库失败/刷新、导出导入和工件/历史对账；四个现有已准入实验均保持真实正/反向行为。所有未支持能力注明不适用。
+- 业务：实验目录只显示正确可操作身份；授权编辑、运行/取消、切换、不重复、错误恢复、数据库失败/刷新、导出导入和工件/历史对账；五个现有已准入实验均保持真实正/反向行为。所有未支持能力注明不适用。
 - 运行时：使用既有 G4/G5/G6 真实 Guest、契约、来源与版本隔离检查；新 UI 不降低业务门禁、不把伪造或模拟结果当真实运行。原始证据包括准确 SHA/Tree、环境、操作、时间和结果。
 - 发布：现行静态发布与实际受限预览分开；验证实际制品、license/source、COOP/COEP、Service Worker、真实离线、登录/刷新/登出及权限负例。全量通过、回归与用户批准后再切换。无权或环境缺失写明未验收。
 
