@@ -3,16 +3,24 @@
 import argparse
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import stat
 import subprocess
 import sys
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = "runner/core-inventory.json"
 FORMAT = "forgelab-core-inventory-v1"
 BOOTSTRAP_BASE = "68db5915457c3741e5c1b98ad5bda28f3a7c8511"
+TRANSITION_RECORD = "docs/audits/f2-web-next-scope-v1.json"
+TRANSITION_PARENT = "e8e05d9b5c4f479176d86ed983541009aedc287c"
+TRANSITION_BASE_TREE = "1e4055b96b3b9ee6e9a1a3dcdafac24ccae9d73e"
+TRANSITION_OLD_SHA256 = "4210b1c57fed473270dddc4557cccd7515c58fa63c5f9f7ff08dfe0012e40ab3"
+TRANSITION_PATHS = frozenset({MANIFEST, "scripts/check-core-inventory.py",
+                              "tests/core-inventory.test.py", "docs/core-inventory.md"})
 # These are exactly the existing paths-ignore entries, not all Markdown.
 DOCUMENTS = frozenset({
     "README.md", "DESIGN.md", "DEVELOPMENT_PLAN.md", "docs/design.md",
@@ -39,10 +47,10 @@ def require(condition, detail):
         raise Rejected(detail)
 
 
-def git(root, *args):
+def git(root, *args, env=None):
     return subprocess.check_output(
         ["git", "-C", str(root), "--no-replace-objects", *args],
-        stderr=subprocess.PIPE, timeout=45,
+        stderr=subprocess.PIPE, timeout=45, env=env,
     )
 
 
@@ -68,6 +76,8 @@ def category(path):
         return "evidence"
     if path.startswith("research/"):
         return "research"
+    if path.startswith("web-next/"):
+        return "web-next"
     # Unknown paths, technical documents, root/CI settings and shared code
     # fail closed as core, including a new top-level executable.
     return "core"
@@ -123,6 +133,65 @@ def changes(root, base):
     return [(fields[i], safe_path(fields[i + 1])) for i in range(0, len(fields) - 1, 2)]
 
 
+def commit_parents(root, commit):
+    # Read the commit object directly so this also works in a depth-two checkout.
+    headers = git(root, "cat-file", "commit", commit).split(b"\n\n", 1)[0]
+    return [line[7:].decode("ascii") for line in headers.splitlines() if line.startswith(b"parent ")]
+
+
+def tree_without_record(root, commit):
+    # Isolate index changes from the checkout and its real staging area.
+    with tempfile.TemporaryDirectory() as directory:
+        env = {**os.environ, "GIT_INDEX_FILE": str(Path(directory) / "index")}
+        git(root, "read-tree", commit, env=env)
+        git(root, "update-index", "--force-remove", "--", TRANSITION_RECORD, env=env)
+        return git(root, "write-tree", env=env).strip().decode("ascii")
+
+
+def tree_mode(root, commit, path):
+    rows = git(root, "ls-tree", "-z", commit, "--", path).split(b"\0")
+    require(len(rows) == 2 and rows[1] == b"", f"missing or ambiguous tracked path: {path}")
+    metadata, name = rows[0].split(b"\t", 1)
+    require(name.decode("utf-8") == path, f"unexpected tracked path: {path}")
+    return metadata.decode("ascii").split(" ")[0]
+
+
+def unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        require(key not in result, "duplicate transition record field")
+        result[key] = value
+    return result
+
+
+def verify_transition(root, base, previous, manifest, diff):
+    # This one-time migration binds both complete trees and the reviewed inventory.
+    require(hashlib.sha256(previous).hexdigest() == TRANSITION_OLD_SHA256,
+            "independent reviewed transition required: old inventory mismatch")
+    require(commit_parents(root, base) == [TRANSITION_PARENT], "transition review parent mismatch")
+    require(commit_parents(root, "HEAD") == [base], "transition must directly follow review")
+    try:
+        raw_record = git(root, "show", f"{base}:{TRANSITION_RECORD}")
+    except subprocess.CalledProcessError as exc:
+        raise Rejected("transition review record missing") from exc
+    require(tree_mode(root, base, TRANSITION_RECORD) == "100644", "transition review mode mismatch")
+    require(tree_without_record(root, base) == TRANSITION_BASE_TREE, "transition review tree mismatch")
+    require(set(diff) == {("M", path) for path in TRANSITION_PATHS}, "transition paths mismatch")
+    for path in TRANSITION_PATHS:
+        require(tree_mode(root, base, path) == tree_mode(root, "HEAD", path) == "100644",
+                f"transition file mode mismatch: {path}")
+    try:
+        record = json.loads(raw_record, object_pairs_hook=unique_object)
+    except ValueError as exc:
+        raise Rejected("invalid transition review record") from exc
+    expected = {"format": "forgelab-f2-web-next-scope-v1", "baseline_commit": TRANSITION_PARENT,
+                "old_inventory_sha256": TRANSITION_OLD_SHA256,
+                "new_inventory_sha256": hashlib.sha256(manifest).hexdigest(),
+                "candidate_tree": tree_without_record(root, "HEAD")}
+    require(record == expected, "transition review record mismatch")
+    return "web-next-transition"
+
+
 def verify_scope(root, base, manifest, entries):
     require(re.fullmatch(r"[a-f0-9]{40}", base), "invalid base commit")
     require(git(root, "rev-parse", "--verify", base + "^{commit}").strip().decode() == base,
@@ -142,7 +211,8 @@ def verify_scope(root, base, manifest, entries):
                 and all(status in {"A", "M"} for status, _ in diff),
                 "initial inventory must be the exact isolated governance change")
         return "bootstrap"
-    require(previous == manifest, "core inventory changed; independent reviewed transition required")
+    if previous != manifest:
+        return verify_transition(root, base, previous, manifest, diff)
 
     lanes = set()
     for status, path in diff:
@@ -153,10 +223,15 @@ def verify_scope(root, base, manifest, entries):
             require(status == "A", f"historical evidence is append-only: {path}")
         if kind == "declaration":
             require(status == "M", f"shared declaration must remain present: {path}")
-        if status != "D":
+        if status == "D":
+            require(tree_mode(root, base, path) in {"100644", "100755"},
+                    f"non-regular tracked mode: {path}")
+        else:
             regular_file(root, path, entries[path])
         if kind == "research":
             lanes.add("research")
+        elif kind == "web-next":
+            lanes.add("web-next")
         elif kind in {"experiment", "declaration", "evidence"}:
             lanes.add("experiment")
         else:

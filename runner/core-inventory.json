@@ -154,8 +154,8 @@
     {
       "path": "docs/core-inventory.md",
       "mode": "100644",
-      "size": 3819,
-      "sha256": "c5d8e79f8402a7e190e7b690d85a71a6495fb5afe4538b63ccafffe33a8549c2"
+      "size": 6919,
+      "sha256": "e2213e645612c3131429426d607f90c727321180d2961a1800493b480d2c988d"
     },
     {
       "path": "docs/database-systems-lab.md",
@@ -1018,8 +1018,8 @@
     {
       "path": "scripts/check-core-inventory.py",
       "mode": "100644",
-      "size": 7683,
-      "sha256": "67a6b492b8d2845b502fba4f132d21a639f82d757ff69f0a5aa245097473382a"
+      "size": 11522,
+      "sha256": "b0f3295ac2cce459879ccfe6cb1653198ab1f9a65789606c3c5a48371613be5e"
     },
     {
       "path": "scripts/check-offline-release.py",
@@ -1216,8 +1216,8 @@
     {
       "path": "tests/core-inventory.test.py",
       "mode": "100644",
-      "size": 5076,
-      "sha256": "7ab0726075584809d6b14bcd77db0d337ff3028b6041ea24137a09687b2ea0c0"
+      "size": 10675,
+      "sha256": "e51cdf1dd3b280d764360725355a068a5d0d75714d6e06f08bacdd4df09ef709"
     },
     {
       "path": "tests/g2-errgroup-input.test.py",
