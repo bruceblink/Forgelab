@@ -18,7 +18,7 @@ WIP=1 实现切片；并行只允许 F0 只读设计与 A 原有验收。A 未�
 
 ## 2. 当前事实与冻结状态
 
-2026-12-29 本次 F1-C 实现基线为 `a7ca1c0e2f0de8514e73ba5db766b2bcf5b720b2`，Git Tree 为 `e4021fc5f5826a56f71e2b3d74d2fbc83a311e1f`。F1-A 至 F1-C 的隔离研究实现已完成本机验证。正式产品接线和发布尚未验收。
+2026-12-29，F1-A 至 F1-C 的隔离研究已完成本机验证。F1-C 基线为 `a7ca1c0e2f0de8514e73ba5db766b2bcf5b720b2`，Git Tree 为 `e4021fc5f5826a56f71e2b3d74d2fbc83a311e1f`。经负责人同意，`web-next/` 已完成独立范围转换。F2-A 候选验收见第 4 节。生产入口和发布尚未切换。
 
 G6 历史核查基线为 `f069147bc80dac2c6162f7287e8f3e6a0249d061`，Git Tree 为 `2e10df184a43e39d5812d470223df05f3b1b1501`。G6 已合入离线恢复证据工具、归档快照修复、Python 3.14 SQLite 连接清理和 ZIP 元数据预算。最后一项合并后远端开放 PR 为 0。相关合并记录见 [PR #93](https://github.com/bruceblink/Forgelab/pull/93)、[PR #94](https://github.com/bruceblink/Forgelab/pull/94)、[PR #95](https://github.com/bruceblink/Forgelab/pull/95) 和 [PR #96](https://github.com/bruceblink/Forgelab/pull/96)。
 
@@ -214,7 +214,26 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 - F1-B 和 F1-C 验证使用 Node.js 24.22.3、pnpm 12.24.0、TypeScript 5.9.3、Vite 8.4.0。浏览器测试使用 Python 3.14.11、Playwright Python 1.65.2 和无头 Chromium 159.0.8154.6。冻结安装、严格类型检查和构建通过。
 - F1-B 和 F1-C 的现有主线工作流验证原产品，未包含 F1 候选测试。
 - 262 个核心文件的摘要保持不变，核心清单测试 15/15、环境测试 18/18 通过。F1-A 基线 `ac6681f` 的 CI 归档 18120017651 和 F1-C 主线 CI 归档 18155579624 均已分别核验 ZIP 摘要。两份归档解压后，57 个静态文件逐一比较，内容完全相同，共 144,217,878 字节。两份静态清单也逐字节相同。清单 SHA-256 为 `75e5fc4316dd6c1fcbe727b312f12e23da3ad76d9006af965f06bb75b3877db2`。在独立目录以临时端口 14783 复验原产品，Web 单测 85/85，`pnpm run test:browser` 全套 39/39。此结果不能代表新界面的真实 Guest 验收。
-- F2 正式接线前需专项审查候选路径、核心清单迁移和验收范围。可先审查 `web-next/` 的独立构建、现有产品接线及受限预览范围。当前检查器将未知顶层路径归为核心文件，普通 PR 会拒绝新增该路径。审查失败时停止候选迁移，保留现有产品入口和数据。检查器、CI、核心清单与冻结身份保持不变，不从研究目录发布产品。
+
+### F2 候选范围转换回执
+
+负责人同意使用 `web-next/` 并在 `main` 开发。专项转换分两次推送。主会话与独立只读代理审查了起点、候选范围和实际变更。审查未使用人工签名。[专项记录](docs/audits/f2-web-next-scope-v1.json) 绑定起点和清单摘要，不能证明审查者身份。
+
+- 起点为 `e8e05d9b5c4f479176d86ed983541009aedc287c`，Git Tree 为 `1e4055b96b3b9ee6e9a1a3dcdafac24ccae9d73e`。前置提交 `135f433b75601e591d8dfe83771e550476ae0416` 只新增专项记录。其 Git Tree 为 `0be32bbad4e605a72b0ee9256ffe6304d02e41c7`。去除该记录后的树与起点一致。
+- 转换提交 `1e469cf9d97cba917632623a47ca4a59dcffc1f5` 的唯一父提交为前置提交。实际 Git Tree 为 `59ddc5ef9ecc91d5c82572e92057220a03d5fa68`。去除专项记录后的树与预审树 `ee5c2454d6291234bc0c289b2ce1897a28f5e372` 一致。只修改 `scripts/check-core-inventory.py`、`tests/core-inventory.test.py`、`docs/core-inventory.md` 和 `runner/core-inventory.json`。
+- 旧清单 SHA-256 为 `4210b1c57fed473270dddc4557cccd7515c58fa63c5f9f7ff08dfe0012e40ab3`，新清单为 `4a65240685cab52f5f7dfe4a1b2bbe8e9787369049673ca0c318f3cc55fdab6c`。262 个路径及 Git mode 均保持一致。清单内仅检查器、测试和范围说明的内容摘要变化。
+- 检查器测试在 Python 普通和 `-O` 模式下各通过 28/28。原产品 Web 单测 85/85、环境检查 18/18 通过。[前置提交 CI](https://github.com/bruceblink/forgelab/actions/runs/52554388158) 和 [转换提交 CI](https://github.com/bruceblink/forgelab/actions/runs/52554551527) 各通过三项作业。核验时 [前置 Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/52554388937) 和 [转换 Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/52554551258) 仍在运行，远端完整验收尚未完成。
+
+转换后 `web-next/` 可作为独立范围开发。
+
+### F2-A 本机候选回执
+
+F2-A 已推送至 `main`，提交为 `2c7fcd3e16fd2f5d05997e22d49abac49a907236`，Git Tree 为 `420757ad36112453911682454586e9d7f1c40840`。变更仅涉及 `web-next/`。[本机复跑说明](web-next/README.md) 列出构建和浏览器测试命令。
+
+- 本机离线冻结安装、`pnpm test` 46/46、类型检查和构建通过。候选静态目录含 56 个文件，共 142,141,280 字节。候选复用原产品的五项注册身份和一个 Worker 入口。
+- 无头 Chromium 159.0.8154.6 完成 96 个布局组合和 14 次真实 Worker 终态检查。五项实验均验证了缺失 Manifest 时拒绝运行及恢复。可编辑实验的起始代码按预期仅通过 1/5 项检查（`TEST_EXIT`），加载参考解答后通过 5/5 项检查。四项固定实验的检查结果分别为 5/5、2/2、47/47 和 2/2。
+- 超时和编译期间取消后均可重跑。取消时 `guest_stop` 为 `unconfirmed`，Worker 终止调用已发生。测试未观察到页面异常或外部请求。
+- 候选仅在本机受限预览中使用。草稿和最近结果保存在当前标签页内存中。F2 仍只完成部分工作，持久化历史、登录、完整离线和发布尚未验收。F2-A 的远端验收尚未确认。
 
 ## 4.1 B：冻结后的唯一日常开发路线
 
