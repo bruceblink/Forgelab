@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForgeLab · Architecture candidate</title>
+</head>
+<body>
+<a href="#content" class="skip" id="skip">Skip to content</a>
+<div class="shell">
+<header class="sidebar">
+  <a class="brand" href="#catalog">ForgeLab <span>Research workbench</span></a>
+  <nav aria-label="Product areas">
+    <ul id="navigation">
+      <li><a data-area="home" href="#home">Workspace Home</a></li>
+      <li><a data-area="catalog" href="#catalog">Experiment Catalog</a></li>
+      <li><a data-area="workspace" href="#workspace">Experiment Workspace</a></li>
+      <li><a data-area="evidence" href="#evidence">Runs &amp; Evidence</a></li>
+      <li><a data-area="environment" href="#environment">Environment &amp; System</a></li>
+      <li><a data-area="account" href="#account">Account &amp; Access</a></li>
+    </ul>
+  </nav>
+  <label for="theme">Appearance</label>
+  <select id="theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+</header>
+<div class="body">
+  <p class="banner">F1 architecture candidate · Read-only catalog · No Guest execution or persistent data access</p>
+  <main id="content" tabindex="-1"></main>
+</div>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

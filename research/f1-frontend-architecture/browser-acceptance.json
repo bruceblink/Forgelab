@@ -1,0 +1,527 @@
+{
+  "browser": "158.0.8127.0",
+  "layouts": [
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_px": 16,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 1440,
+        "scroll": 1440,
+        "root": 16,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_px": 16,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 1440,
+        "scroll": 1440,
+        "root": 16,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_px": 32,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 1440,
+        "scroll": 1440,
+        "root": 32,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_px": 32,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 1440,
+        "scroll": 1440,
+        "root": 32,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_px": 16,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 1440,
+        "scroll": 1440,
+        "root": 16,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_px": 16,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 1440,
+        "scroll": 1440,
+        "root": 16,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_px": 32,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 1440,
+        "scroll": 1440,
+        "root": 32,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_px": 32,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 1440,
+        "scroll": 1440,
+        "root": 32,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_px": 16,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 1280,
+        "scroll": 1280,
+        "root": 16,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_px": 16,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 1280,
+        "scroll": 1280,
+        "root": 16,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_px": 32,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 1280,
+        "scroll": 1280,
+        "root": 32,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_px": 32,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 1280,
+        "scroll": 1280,
+        "root": 32,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_px": 16,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 1280,
+        "scroll": 1280,
+        "root": 16,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_px": 16,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 1280,
+        "scroll": 1280,
+        "root": 16,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_px": 32,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 1280,
+        "scroll": 1280,
+        "root": 32,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_px": 32,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 1280,
+        "scroll": 1280,
+        "root": 32,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_px": 16,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 768,
+        "scroll": 768,
+        "root": 16,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_px": 16,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 768,
+        "scroll": 768,
+        "root": 16,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_px": 32,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 768,
+        "scroll": 768,
+        "root": 32,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_px": 32,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 768,
+        "scroll": 768,
+        "root": 32,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_px": 16,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 768,
+        "scroll": 768,
+        "root": 16,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_px": 16,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 768,
+        "scroll": 768,
+        "root": 16,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_px": 32,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 768,
+        "scroll": 768,
+        "root": 32,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_px": 32,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 768,
+        "scroll": 768,
+        "root": 32,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_px": 16,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 390,
+        "scroll": 390,
+        "root": 16,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_px": 16,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 390,
+        "scroll": 390,
+        "root": 16,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_px": 32,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 390,
+        "scroll": 390,
+        "root": 32,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_px": 32,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 390,
+        "scroll": 390,
+        "root": 32,
+        "theme": "light",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_px": 16,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 390,
+        "scroll": 390,
+        "root": 16,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_px": 16,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 390,
+        "scroll": 390,
+        "root": 16,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_px": 32,
+      "area": "Experiment Catalog",
+      "observed": {
+        "width": 390,
+        "scroll": 390,
+        "root": 32,
+        "theme": "dark",
+        "current": 1
+      }
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_px": 32,
+      "area": "Go errgroup cancellation",
+      "observed": {
+        "width": 390,
+        "scroll": 390,
+        "root": 32,
+        "theme": "dark",
+        "current": 1
+      }
+    }
+  ],
+  "interaction": "passed",
+  "state": {
+    "local": 0,
+    "session": 0,
+    "databases": 0,
+    "workers": 0,
+    "serviceWorkers": 0
+  },
+  "errors": [],
+  "external_requests": []
+}
