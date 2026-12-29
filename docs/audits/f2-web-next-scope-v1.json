@@ -1,0 +1,7 @@
+{
+  "format": "forgelab-f2-web-next-scope-v1",
+  "baseline_commit": "e8e05d9b5c4f479176d86ed983541009aedc287c",
+  "old_inventory_sha256": "4210b1c57fed473270dddc4557cccd7515c58fa63c5f9f7ff08dfe0012e40ab3",
+  "new_inventory_sha256": "4a65240685cab52f5f7dfe4a1b2bbe8e9787369049673ca0c318f3cc55fdab6c",
+  "candidate_tree": "ee5c2454d6291234bc0c289b2ce1897a28f5e372"
+}
