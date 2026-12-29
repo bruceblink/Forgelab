@@ -1,0 +1,468 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="text-scale" content="scale"><meta name="color-scheme" content="light dark"><title>ForgeLab · F0 V8 · Synthetic workspace</title>
+<style>
+:root{--paper:#fafaf8;--surface:#fff;--ink:#192332;--muted:#596677;--line:#e0e3e8;--accent:#4834b7;--accentText:#fff;--soft:#efedfc;--softText:#4231a1;--good:#176343;--goodBg:#e8f4ed;--bad:#9b3544;--badBg:#f9ebed;--warn:#885a16;--warnBg:#f9efd9;--code:#f5f6f8;--radius:10px;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.55;color:var(--ink);background:var(--paper)}
+[data-theme=dark]{--paper:#131a25;--surface:#1c2533;--ink:#edf0f6;--muted:#b8c4d5;--line:#3a475a;--accent:#b6a7ff;--accentText:#1b153c;--soft:#30274f;--softText:#cbbfff;--good:#a4e6bc;--goodBg:#234437;--bad:#ffc1c9;--badBg:#502e3b;--warn:#f5d18b;--warnBg:#453924;--code:#121a26}
+*{box-sizing:border-box}body{margin:0;font-size:.9375rem}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}button:disabled{opacity:.52;cursor:not-allowed}a{color:var(--accent)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.65rem,3vw,2.35rem);letter-spacing:-.045em;line-height:1.2;font-weight:670;overflow-wrap:anywhere}h2{font-size:1.25rem;font-weight:640;letter-spacing:-.026em;line-height:1.35;overflow-wrap:anywhere}h3{font-size:1rem;font-weight:640;overflow-wrap:anywhere}p{line-height:1.6}small,.notice{font-size:.8125rem;color:var(--muted)}.hidden,[hidden]{display:none!important}.sr{position:absolute;clip:rect(0,0,0,0);clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}.shell{min-height:100dvh;display:flex;flex-direction:column}.top{background:var(--surface);border-bottom:1px solid var(--line)}.top-inner{max-width:1180px;margin:auto;padding:12px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}.brand{border:0;background:none;display:flex;align-items:center;gap:8px;font-size:1.1rem;font-weight:670;letter-spacing:-.04em;padding:0}.mark{background:var(--accent);color:var(--accentText);width:32px;height:32px;border-radius:8px;display:grid;place-items:center;font-size:.85rem;font-weight:750;letter-spacing:-.06em;flex-shrink:0}.nav{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.nav button,.quiet{padding:7px 10px;min-height:36px;background:none;border:1px solid transparent;border-radius:6px;color:var(--muted);font-weight:600;font-size:.875rem}.nav button[aria-current=page]{color:var(--softText);background:var(--soft)}.nav button:hover,.quiet:hover{color:var(--ink);background:var(--soft)}.top-right{display:flex;align-items:center;gap:10px;margin-left:auto;flex-wrap:wrap}.preview-label{font-size:.6875rem;letter-spacing:.05em;font-weight:630;color:var(--softText);background:var(--soft);padding:4px 7px;border-radius:4px}.menu{position:relative}.menu summary{cursor:pointer;color:var(--muted);font-size:.875rem;font-weight:600;padding:7px 8px;border-radius:6px}.menu[open] summary{background:var(--soft)}.menu .menu-items{position:absolute;right:0;top:100%;z-index:5;min-width:170px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px #10152518;padding:5px}.menu-items button{display:block;width:100%;padding:9px 10px;background:none;border:0;border-radius:5px;text-align:left;color:var(--ink);font-size:.875rem}.menu-items button:hover{background:var(--soft)}
+.main{width:min(100%,880px);margin:0 auto;padding:44px 28px 52px;flex:1;min-width:0}.page{display:none}.page.active{display:block}.section-title{margin-top:24px}.heading{margin-bottom:26px}.heading p{color:var(--muted);max-width:65ch;margin-top:8px}.eyebrow{font-size:.72rem;font-weight:650;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}.stepper{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 30px;padding:0;list-style:none;color:var(--muted);font-size:.8rem}.stepper li{display:flex;align-items:center;gap:6px;white-space:normal}.stepper li+li::before{content:"›";color:var(--muted);padding-right:4px}.stepper li span:first-of-type{width:22px;height:22px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;font-size:.72rem;flex-shrink:0}.stepper li[aria-current=step]{font-weight:700;color:var(--softText)}.stepper li[aria-current=step] span:first-of-type{background:var(--accent);border-color:var(--accent);color:var(--accentText)}.stepper li.done span:first-of-type{background:var(--soft);border-color:var(--soft);color:var(--softText)}.active-context{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin-bottom:18px;font-size:.78rem}.active-context strong{overflow-wrap:anywhere}.active-context .row{gap:6px}.active-context .notice{font-size:.72rem}.active-context .eyebrow{display:none}.active-context[data-page=workspace],.active-context[data-page=home],.active-context[data-page=home-empty]{display:none}.active-context[data-page=catalog]:not(.running),.active-context[data-page=evidence]:not(.running){display:none}.active-context[data-page=account]:not(.running),.active-context[data-page=environment]:not(.running){display:none}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;min-width:0}.panel p{color:var(--muted);margin-top:8px}.panel h2+p{margin-top:8px}.home-hero{padding:36px 30px;text-align:left}.home-hero h2{font-size:1.45rem;margin:7px 0}.home-hero .primary{margin-top:25px}.home-secondary{display:flex;align-items:center;gap:14px;margin-top:17px;flex-wrap:wrap}.home-secondary .quiet{padding:5px 0;color:var(--accent)}.home-secondary .divider{color:var(--line)}.home-secondary .notice{margin-left:auto}.panel .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.badge{display:inline-flex;align-items:center;border-radius:5px;background:var(--paper);color:var(--muted);font-size:.75rem;font-weight:600;padding:3px 7px;overflow-wrap:anywhere}.badge.preview{background:var(--soft);color:var(--softText)}.badge.good{background:var(--goodBg);color:var(--good)}.badge.bad{background:var(--badBg);color:var(--bad)}.badge.warn{background:var(--warnBg);color:var(--warn)}
+.btn{border:1px solid var(--line);border-radius:7px;min-height:42px;padding:9px 15px;background:var(--surface);font-weight:620;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:.875rem;overflow-wrap:anywhere}.btn:hover{background:var(--soft)}.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accentText)}.btn.primary:hover{filter:brightness(.94)}.btn.danger{border-color:var(--bad);color:var(--bad);background:var(--badBg)}.btn.quiet{border-color:transparent;background:none;color:var(--accent);padding-inline:0}.btn.quiet:hover{background:none;text-decoration:underline}.action-row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:20px}.action-row .primary{margin-inline-start:auto}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.details{margin:14px 0 0;border-top:1px solid var(--line);padding-top:12px;color:var(--muted)}.details summary{cursor:pointer;font-size:.875rem;color:var(--ink);font-weight:610;line-height:1.5;padding:6px 2px;overflow-wrap:anywhere}.details p{font-size:.875rem;line-height:1.6;margin:8px 0}.details .row,.details .actions{margin-top:9px}.details[open] summary{color:var(--softText)}.preview-tools{font-size:.8rem;margin-top:26px;border-top:1px solid var(--line)}.preview-tools summary{font-size:.78rem;font-weight:500;color:var(--muted)}
+.search,.select{padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:7px;max-width:100%;min-width:0;font-size:.9rem}.search{width:100%}.filterbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:14px}.filterbar .search{flex:1}.filterbar .btn{min-height:34px;padding:5px 10px;font-size:.78rem}.filter[aria-pressed=true]{background:var(--soft);color:var(--softText);border-color:var(--softText)}.select-filter{margin:8px 0 14px}
+.catalog-list{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface)}.catalog-item{display:flex;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);min-width:0}.catalog-item:last-child{border-bottom:0}.catalog-item.current-lab{background:var(--soft);box-shadow:inset 3px 0 var(--accent)}.catalog-item input{margin:5px 0 0;flex-shrink:0;accent-color:var(--accent);width:17px;height:17px}.catalog-item label{cursor:pointer;flex:1;min-width:0}.catalog-item h3{font-size:1rem}.catalog-item p{margin:3px 0;color:var(--muted);font-size:.84rem}.catalog-item small{display:block;font-size:.73rem;margin-top:6px;overflow-wrap:anywhere}.catalog-item label.disabled{opacity:.7;cursor:not-allowed}.catalog-next{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:22px}.catalog-next .primary{margin-left:auto}.catalog-next .notice{overflow-wrap:anywhere;flex:1}.empty{border:1px dashed var(--line);border-radius:8px;padding:24px;text-align:center;color:var(--muted)}.empty p{margin:10px 0}
+.workspace-flow{display:block}.workspace-flow article:not(.stage-visible){display:none}.lab-heading{margin-bottom:20px}.lab-heading .eyebrow{font-size:.69rem}.lab-heading h1{font-size:clamp(1.5rem,2.8vw,2rem)}.source-pane .code{display:block;width:100%;min-height:268px;resize:vertical;font: .875rem/1.65 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;background:var(--code);border:1px solid var(--line);border-radius:6px;margin:14px 0;padding:14px;color:var(--ink);tab-size:4}.source-pane .code[readonly]{opacity:.9}.source-pane .draft-control p{margin:0}.source-pane .details{margin-top:18px}.filelist{display:flex;flex-direction:column;gap:6px;font-size:.8rem;padding:10px 0}.file{padding:4px 6px;background:var(--paper);border-radius:4px;overflow-wrap:anywhere}.run-pane{padding:30px;min-height:270px}.run-pane .run-state-main{margin-top:11px;font-size:1.55rem;letter-spacing:-.04em;line-height:1.2;font-weight:660}.run-pane .run-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 12px}.run-actions .btn{min-height:44px;padding-inline:19px}.run-pane p#runHint{max-width:55ch}.run-meter{height:6px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:20px}.run-meter span{display:block;height:100%;background:var(--accent);width:0}.run-meter-text{font-size:.8rem;color:var(--muted);margin-top:8px}.run-pane .details{margin-top:18px}.run-pane .details .config-fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;align-items:center;margin-top:10px;font-size:.875rem}.config-fields .notice{grid-column:1/-1}.run-pane .stages{list-style:none;padding:0;margin:9px 0;display:flex;flex-direction:column;gap:7px;color:var(--muted);font-size:.8rem}.stages li{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.stage-dot{width:8px;height:8px;border-radius:50%;border:1px solid var(--muted);flex-shrink:0}.stage-dot.done,.stage-dot.now{background:var(--accent);border-color:var(--accent)}.log{font:.78rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:var(--code);border:1px solid var(--line);border-radius:6px;padding:12px;margin-top:8px}.callout{background:var(--soft);color:var(--softText);border-radius:7px;padding:12px;font-size:.86rem;margin:14px 0}.callout.warn{background:var(--warnBg);color:var(--warn)}.callout p{color:inherit;margin:4px 0 0}
+.evidence-list .list{border:1px solid var(--line);border-radius:8px;background:var(--surface)}.list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line);min-width:0}.list-row:last-child{border-bottom:0}.list-row>div{min-width:0}.list-row strong{overflow-wrap:anywhere;font-weight:620}.list-row p{font-size:.76rem;color:var(--muted);margin:3px 0}.list-row .btn{min-height:35px;font-size:.8rem}.fact{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:6px 15px;font-size:.875rem;margin:14px 0}.fact dt{color:var(--muted);overflow-wrap:anywhere}.fact dd{font-weight:600;margin:0;overflow-wrap:anywhere}.record-result{font-size:1.65rem;letter-spacing:-.04em;line-height:1.25;margin:12px 0;font-weight:670}.record-meta{margin:10px 0;font-size:.84rem;color:var(--muted)}.grid2{display:grid;grid-template-columns:1fr;gap:15px}.foot{border-top:1px solid var(--line);color:var(--muted);font-size:.73rem;padding:10px 24px;text-align:center}.main .quiet{color:var(--accent)}
+@media(max-width:48em){.top-inner{gap:10px;padding:10px 15px}.top-right{margin-left:0}.nav{order:3;width:100%;border-top:1px solid var(--line);padding-top:7px}.nav button{padding:6px 8px;flex:1}.main{padding:26px 18px 40px}.stepper{margin-bottom:22px;gap:6px}.stepper li{font-size:.73rem}.panel{padding:18px}.home-hero{padding:24px 20px}.home-secondary .notice{margin-left:0}.run-pane{padding:22px}.source-pane .code{min-height:240px}.menu .menu-items{right:0}.run-pane .run-actions .btn{width:100%}}
+@media(max-width:28em){.main{padding:24px 13px 36px}.top-inner{padding:9px 12px}.top-right{gap:5px}.menu .menu-items{right:auto;left:0;max-width:calc(100vw - 28px)}.nav button{flex:1 1 30%}.stepper li{flex:1 1 40%;min-width:0}.stepper li+li::before{display:none}.stepper li:nth-child(odd){flex-basis:42%}.catalog-item{padding:13px 11px;gap:8px}.catalog-next .primary{width:100%}.action-row .primary{margin:0;width:100%}.run-pane .details .config-fields,.fact{grid-template-columns:1fr}.fact dd{padding-bottom:7px}.panel .row{gap:6px}.home-hero .primary{width:100%}.source-pane .code{min-height:220px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+.run-pane .run-state-main{margin-top:0}.run-pane summary .notice{margin-inline-start:.4em}.run-actions .btn.primary{order:0}/* V6: direct catalog-to-IDE experience; retain V5's minimal palette. */
+.main{max-width:78rem;width:100%;padding-top:2rem}
+.catalog-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-bottom:1rem}
+.catalog-toolbar .search{flex:1 1 16rem}
+.catalog-toolbar .select-filter{margin:0;padding:0;border:none;position:relative}
+.catalog-toolbar .select-filter summary{border:1px solid var(--line);border-radius:7px;background:var(--surface);padding:.55rem .8rem}
+.catalog-toolbar .select-filter[open] .filterbar{position:absolute;right:0;z-index:2;width:min(18rem,70vw);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.75rem;margin-top:.4rem;box-shadow:0 6px 18px #00000018}
+.catalog-list{border-radius:10px}
+.catalog-item{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.9rem;padding:1rem 1.3rem}
+.catalog-item h3{font-size:1rem;letter-spacing:-.015em}
+.catalog-item p{max-width:75ch}
+.catalog-item .row{margin-top:.5rem}
+.catalog-item .btn{white-space:normal;min-height:38px}
+.catalog-item.current-lab{box-shadow:inset 3px 0 var(--accent)}
+.running-notice{margin-top:1rem;padding:1rem 1.15rem;border:1px solid var(--softText);background:var(--soft);border-radius:9px;display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.running-notice h2{font-size:1.05rem;margin:.4rem 0 .2rem}
+.running-notice p{font-size:.86rem;color:var(--softText)}
+.secondary-context{font-size:.83rem;display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1rem;margin-top:.8rem;color:var(--muted)}
+.secondary-context .btn{min-height:34px}
+.active-context:not(.hidden){display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem;padding:.65rem .9rem;margin-bottom:.9rem;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.lab-heading{margin-bottom:1rem}
+.lab-heading #changeExperiment{min-height:32px;padding:0;margin-block-end:.55rem}
+.ide{border:1px solid var(--line);border-radius:10px;background:var(--surface);min-width:0}
+.ide-toolbar{display:flex;align-items:center;justify-content:space-between;gap:.55rem;flex-wrap:wrap;padding:.6rem .7rem;border-bottom:1px solid var(--line)}
+.ide-toolbar .row{gap:.45rem}
+.ide-toolbar .btn{font-size:.81rem;padding:.45rem .7rem;min-height:36px}
+.ide-toolbar .badge{font-size:.77rem;padding:.3rem .5rem}
+.ide-toolbar .btn.quiet{padding-inline:.45rem}
+.run-options summary{font-size:.81rem;border:1px solid var(--line);border-radius:7px;padding:.5rem .7rem}
+.run-options .menu-items{display:grid;gap:.55rem;width:min(18rem,75vw);padding:.8rem;z-index:4}
+.run-options label{font-size:.78rem;color:var(--muted)}
+.run-options .select{width:100%;padding:.5rem .6rem}
+.ide-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(12.5rem,15.5rem);min-width:0}
+.source-pane{padding:.9rem 1rem;min-width:0}
+.editor-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.editor-heading h2{font-size:1rem;line-height:1.3}
+.editor-heading p{font-size:.78rem;color:var(--muted);margin-top:.15rem}
+.source-pane .code{width:100%;min-height:20rem;margin:.6rem 0;line-height:1.65;border-radius:6px;font-size:.84rem;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.editor-foot{display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;font-size:.75rem}
+.guide-pane{padding:1rem;border-left:1px solid var(--line);background:var(--paper);border-radius:0 0 0 0;min-width:0}
+.guide-pane h2{font-size:1rem;margin:.35rem 0}
+.guide-pane>p:not(.eyebrow){font-size:.84rem;color:var(--muted);line-height:1.6}
+.guide-pane .details{margin-top:1rem}
+.dock{border-top:1px solid var(--line);padding:.7rem 1rem 1rem}
+.dock-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.dock-tabs{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
+.dock-tabs button{font-size:.84rem;padding:.55rem .65rem;color:var(--muted);border:1px solid transparent;border-bottom:2px solid transparent;background:none}
+.dock-tabs button[aria-selected=true]{font-weight:650;color:var(--accent);border-bottom-color:var(--accent)}
+.dock-top .notice{font-size:.74rem;padding:.2rem 0}
+.dock [role=tabpanel]{padding-top:.65rem}
+.dock .log{min-height:5rem;margin:0}
+.dock .stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .8rem;padding:0;margin:.8rem 0;list-style:none}
+.dock .stages li{border-bottom:1px solid var(--line);font-size:.81rem;padding:.4rem 0}
+.dock .callout{margin:.6rem 0 0}
+dialog{color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:1.35rem;max-width:min(32rem,calc(100vw - 2rem));width:100%}
+dialog::backdrop{background:#14203688}
+dialog h2{font-size:1.25rem;margin:0 0 .5rem}
+dialog p{font-size:.9rem;color:var(--muted);line-height:1.6}
+dialog .action-row{justify-content:flex-end;margin-top:1.25rem}
+@media(max-width:48em){.main{padding-top:1rem}.ide-content{grid-template-columns:minmax(0,1fr)}.guide-pane{border-left:0;border-top:1px solid var(--line)}.source-pane .code{min-height:15rem}.ide-toolbar .row{flex-wrap:wrap}.dock .stages{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:28em){.catalog-item{grid-template-columns:minmax(0,1fr);padding:.9rem}.catalog-item .btn{justify-self:start}.catalog-toolbar{gap:.5rem}.run-options .menu-items{right:0;left:auto}.source-pane,.dock{padding:.7rem}.source-pane .code{min-height:13rem}.ide-toolbar{padding:.55rem}.guide-pane{padding:.75rem}.running-notice .btn{width:100%}}
+
+/* V7: viewport/touch adaptation and coherent appearance, not IA change. */
+:root{color-scheme:light dark;accent-color:var(--accent)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--paper:#131a25;--surface:#1c2533;--ink:#edf0f6;--muted:#b8c4d5;--line:#3a475a;--accent:#b6a7ff;--accentText:#1b153c;--soft:#30274f;--softText:#cbbfff;--good:#a4e6bc;--goodBg:#234437;--bad:#ffc1c9;--badBg:#502e3b;--warn:#f5d18b;--warnBg:#453924;--code:#121a26}}
+:where(input,textarea)::placeholder{color:var(--muted);opacity:1}
+::selection{background:var(--softText);color:var(--surface)}
+.theme-toggle{border:1px solid var(--line);border-radius:7px;padding:.38rem .6rem;min-height:36px;background:var(--surface);color:var(--ink);font-size:.8rem;font-weight:650;line-height:1.3;overflow-wrap:normal}
+.theme-toggle[aria-pressed=true]{background:var(--soft);color:var(--softText);border-color:var(--softText)}
+.theme-toggle:hover{background:var(--soft)}
+#account .actions button[aria-pressed=true]{background:var(--soft);border-color:var(--accent);color:var(--softText)}
+#guideToggle{display:none}
+:where(.editor-heading>div,.editor-foot>span,.catalog-item>div,.top-right,.ide-toolbar>.row,.filterbar,.dock-tabs){min-inline-size:0}
+:where(.notice,#editableFile,.log,.file,.catalog-item p,.catalog-item h3,.badge,.menu-items label,.fact dd){overflow-wrap:anywhere}
+.source-pane .code,.dock .log{font-variant-ligatures:none;tab-size:4;overflow:auto;max-inline-size:100%}
+.dock .log{white-space:pre-wrap}
+:where(h1,h2,h3){text-wrap:balance}
+@media(pointer:coarse){
+ :where(button,input:not([type=checkbox],[type=radio]),select,summary){min-block-size:44px;min-inline-size:44px}
+ .btn,.ide-toolbar .btn,.nav button,.theme-toggle,.catalog-item .btn,.dock-tabs button,.menu-items button,.menu summary,.run-options summary{min-block-size:44px;min-inline-size:44px}
+ .nav button,.dock-tabs button{font-size:.875rem}
+}
+@media(max-width:48em){
+ .top-inner{display:flex;align-items:center;gap:.45rem .7rem;padding:.6rem max(.75rem,env(safe-area-inset-right)) .5rem max(.75rem,env(safe-area-inset-left))}
+ .top-right{margin-left:auto;gap:.35rem;flex:0 1 auto;justify-content:flex-end;min-width:0}
+ .nav{margin-top:.15rem;gap:.35rem;border-top:1px solid var(--line);padding-top:.35rem;justify-content:flex-start}
+ .nav button{flex:1 1 6rem;min-width:0;white-space:normal;overflow-wrap:normal}
+ .top-right .preview-label{font-size:.66rem;max-width:100%;line-height:1.4;overflow-wrap:normal}
+ .main{padding:18px 16px 30px;width:100%}
+ .ide-content{grid-template-columns:minmax(0,1fr)}
+ #guideToggle{display:block;border:0;border-top:1px solid var(--line);border-radius:0;background:var(--paper);color:var(--muted);font-size:.875rem;font-weight:650;padding:.65rem .85rem;text-align:start;min-height:44px}
+ #guideToggle[aria-expanded=true]{color:var(--accent)}
+ .guide-pane{border-left:0;border-top:0;border-radius:0;display:none}
+ .guide-pane.mobile-open{display:block}
+ .ide-toolbar{display:flex;flex-direction:column;align-items:stretch;gap:.55rem;padding:.65rem}
+ .ide-toolbar>.row{display:flex;flex-wrap:wrap;width:100%;gap:.4rem}
+ .ide-toolbar>.row:first-child .badge{flex:1 1 100%}
+ .ide-toolbar>.row:first-child .btn{flex:1 1 min(42%,7rem);min-width:0}
+ .ide-toolbar>.row:nth-child(2) .btn,.ide-toolbar>.row:nth-child(2) .menu{flex:1 1 min(42%,7rem);min-width:0}
+ .ide-toolbar .run-options summary{display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center}
+ .ide-toolbar .run-options[open]{flex-basis:100%}
+ .ide-toolbar .run-options[open] .menu-items{position:static;width:100%;min-width:0;max-width:100%;margin-top:.35rem;box-shadow:none}
+ .ide-toolbar .run-options[open] summary{justify-content:flex-start}
+ .catalog-toolbar .select-filter[open] .filterbar{position:static;width:100%;max-width:100%;min-width:0;box-shadow:none}
+ .catalog-toolbar .select-filter[open]{flex-basis:100%}
+ .top-right .menu .menu-items{right:0;left:auto;min-width:min(10.625rem,calc(100vw - 2rem));max-width:calc(100vw - 2rem)}
+ .source-pane{padding:.85rem}
+ .source-pane .code{font-size:max(16px,.875rem);min-height:clamp(15rem,34dvh,23rem);padding:.65rem;line-height:1.55}
+ .dock{padding:.75rem .85rem}
+ .dock-top{align-items:flex-start}.dock-tabs{width:100%;gap:.4rem}
+ .dock-tabs button{flex:1 1 min(100%,7.5rem);white-space:normal;overflow-wrap:normal;text-align:center;min-width:0}
+ .dock-top .notice{width:100%}
+ .dock .stages{grid-template-columns:minmax(0,1fr)}
+ dialog{width:min(32rem,calc(100% - 1.25rem));max-width:100%;max-height:calc(100dvh - 1.25rem);overflow:auto}
+ dialog .action-row{flex-wrap:wrap;gap:.5rem}
+ dialog .action-row .btn{flex:1 1 min(100%,8rem);min-width:0}
+ .foot{padding:10px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+}
+@media(max-width:30em){
+ .top-inner{gap:.4rem}
+ .top-right{flex:1 1 100%;justify-content:flex-start}
+ .top-right .menu{margin-left:auto}
+ .top-right .theme-toggle{min-height:44px}
+ .top-right .menu .menu-items{right:0;left:auto}
+ .top-right .preview-label{font-size:.64rem}
+ .nav{width:100%}.nav button{flex:1 1 5.5rem;min-width:44px;min-height:44px;font-size:.8rem;padding:.45rem .35rem}
+ .main{padding:16px 12px 26px}
+ .catalog-toolbar .search{flex:1 1 100%;font-size:16px}
+ .catalog-toolbar .select-filter{flex:1 1 100%}
+ .catalog-toolbar .select-filter summary{min-height:44px}
+ .catalog-item{grid-template-columns:minmax(0,1fr);gap:.5rem;padding:.85rem}
+ .catalog-item .btn{width:100%;min-height:44px}
+ .catalog-item .row{gap:.35rem}
+ .source-pane,.dock{padding:.7rem}
+ .run-options .select,.filterbar .select{font-size:16px}
+ .editor-foot{font-size:.75rem}
+}
+@media(forced-colors:active){:is(button[aria-pressed=true],button[aria-current=page],button[aria-selected=true]){outline:2px solid Highlight;outline-offset:-2px}}
+
+
+/* Mobile targets stay large even if a browser reports an attached fine pointer. */
+@media(max-width:48em){
+ .ide-toolbar .btn,.dock-tabs button,.lab-heading #changeExperiment,.secondary-context .btn,.catalog-item .btn,.nav button,.theme-toggle,.menu summary,.menu-items button{min-block-size:44px;min-height:44px;min-inline-size:44px}
+ .top{container-type:inline-size;container-name:header}
+ .top-right{min-width:0}
+}
+@media(max-width:30em){
+ @container header (min-width:22.5rem){
+  .top-inner{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"brand theme settings" "status status status" "nav nav nav";align-items:center;gap:.2rem .4rem}
+  .brand{grid-area:brand;min-width:0}
+  .top-right{display:contents}
+  .top-right .preview-label{grid-area:status;justify-self:start;margin-block-start:.1rem}
+  #theme{grid-area:theme}
+  #settingsMenu{grid-area:settings;margin-left:0}
+  .nav{grid-area:nav;min-inline-size:0}
+ }
+}
+:root{--gap:1rem;--focus:var(--accent);--density:.75rem;--data:.875rem;--strong:650;--icon:3rem}
+body{overflow-wrap:anywhere}
+.main *, .top *{min-width:0}.main :is(select,input,pre,button,textarea), .top button{max-width:100%}
+button,summary,select,input{white-space:normal;overflow-wrap:anywhere}
+.track{margin:0 0 var(--gap);justify-content:space-between}
+.meta{font-size:var(--data);color:var(--muted);margin-top:.6rem}
+.meta summary{cursor:pointer;color:var(--softText);font-weight:var(--strong)}
+.symbol{width:var(--icon);height:var(--icon);background:var(--soft);color:var(--softText);border-radius:14px;display:grid;place-items:center;align-self:start}
+.symbol svg{width:68%}
+.catalog-item:nth-child(3) .symbol,.catalog-item:nth-child(4) .symbol{background:var(--goodBg);color:var(--good)}
+.catalog-item:hover{background:var(--paper)}
+.catalog-item>.row{justify-content:end}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:var(--data);background:var(--code);padding:var(--density)}
+#resume,.track,.panel details{margin-block:1rem}
+@media(min-width:65em){.catalog-item{grid-template-columns:var(--icon) minmax(0,1fr) minmax(0,19rem)}.top-inner{max-width:78rem}}
+@media(max-width:64.99em){.symbol{display:none}.catalog-item{grid-template-columns:minmax(0,1fr)}.catalog-item>.row{justify-content:start}}
+@media(max-width:48em){.btn,summary,.nav button{min-height:44px}.fact{display:block}.fact dd{margin:0 0 .8rem}.track label{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(min-width:85em){
+body:has(#catalog.active) .main,body:has(#home.active) .main{padding-left:14rem;position:relative}
+.rail{position:absolute;left:1rem;top:2.4rem;width:11rem;display:grid;gap:.6rem}
+.rail button{text-align:left;background:transparent;border:0;border-radius:8px;color:var(--muted);padding:.7rem;font:inherit;cursor:pointer}
+.rail button[aria-current],.rail button:hover{background:var(--soft);color:var(--softText)}
+.rail button:disabled{opacity:.6;cursor:default}
+body:not(:has(#catalog.active,#home.active)) .rail{display:none}
+body:has(#catalog.active,#home.active) .top .nav{display:none}
+}
+@media(max-width:84.99em){.rail{display:none}}
+@media(max-width:42rem){.menu-items,.select-filter .filterbar{position:static!important;width:100%!important}.menu[open]{width:100%}.top{position:static}}
+</style></head><body><div class="shell">
+<header class="top"><div class="top-inner">
+<button class="brand" data-page="catalog" aria-label="ForgeLab experiments"><span class="mark">FL</span><span>ForgeLab</span></button>
+<nav class="nav" aria-label="Main navigation"><button data-page="home">Home</button><button data-page="catalog">Experiments</button><button data-page="workspace" id="currentNav" disabled>Current lab</button><button data-page="evidence">Run history</button></nav>
+<div class="top-right"><span class="preview-label">F0 · SYNTHETIC DATA</span><button class="theme-toggle" id="theme" aria-pressed="false" aria-label="Night mode">Night mode</button><details class="menu" id="settingsMenu"><summary>Settings</summary><div class="menu-items"><button data-page="environment">Environment</button><button data-page="account">Account &amp; appearance</button></div></details></div>
+</div></header><main class="main" id="main">
+<nav class="rail nav" aria-label="Research"><button data-page="home">Home</button><button data-page="catalog">Experiments</button><button id="railLab" data-page="workspace">Current lab</button><button data-page="evidence">Run history</button><button data-page="environment">Environment</button><button data-page="account">Account</button></nav><div class="active-context hidden" id="activeContext"><div><strong id="activeLabLabel"></strong> <span id="activeLabMeta" class="notice"></span></div><div class="row"><span id="activeLabState" class="badge"></span><button class="btn quiet" id="resumeLab" data-page="workspace">Resume running preview →</button></div></div>
+<section class="page" id="home"><p class="eyebrow">LOCAL WORKSPACE</p><h1>Research home</h1><article class="panel" id="resume"></article><div class="actions"><button class="btn primary" data-page="catalog">Browse experiments</button><button class="btn" data-page="evidence">Run history</button><button class="btn" data-page="environment">Offline status · unknown</button></div></section>
+<section class="page active" id="catalog" aria-labelledby="catalogTitle">
+<div class="heading"><p class="eyebrow">FORGELAB   /   LOCAL RESEARCH</p><h1 id="catalogTitle">Experiments</h1><p>5 registered experiments · Go 1.27.4 · Unkernel only. All runs and logs are synthetic.</p></div>
+<div class="catalog-toolbar"><label class="sr" for="catalogSearch">Search experiments</label><input type="search" class="search" id="catalogSearch" placeholder="Search by title, ID or topic"><details class="details select-filter"><summary>Topic filter</summary><div class="filterbar"><button class="btn filter" data-filter="All" aria-pressed="true">All</button><button class="btn filter" data-filter="Concurrency" aria-pressed="false">Concurrency</button><button class="btn filter" data-filter="Storage" aria-pressed="false">Storage</button><button class="btn filter" data-filter="Module" aria-pressed="false">Module architecture</button></div></details></div>
+<div class="row track"><label><input type="checkbox" id="stars"> Favorites</label><label>Learning path <select class="select" id="path"><option value="">All paths</option><option value="Storage">Memory KV → Table</option><option value="Module">Module → Summary</option><option value="Concurrency">Cancellation</option></select></label></div><div id="labGrid" class="catalog-list" aria-label="Registered experiments"></div>
+<div class="running-notice hidden" id="catalogLock"><div><span class="badge preview">Preview running</span><h2 id="runningLabTitle"></h2><p>Resume or stop the active preview before opening another experiment.</p></div><button class="btn primary" data-page="workspace">Resume preview →</button></div>
+<div class="secondary-context" id="recentContext"></div>
+<details class="details preview-tools"><summary>Outside the registry · unavailable</summary><p>Pending admission · no entries supplied. Research only · DBR-01 and TCP/QUIC. No run action.</p></details>
+</section>
+<section class="page" id="workspace" aria-labelledby="workspaceTitle">
+<div class="heading lab-heading"><button class="btn quiet" id="changeExperiment" data-page="catalog">← Experiments</button><h1 id="workspaceTitle"></h1><p id="workspaceSubtitle"></p><p class="notice">Run options control the outcome independently of your code. No Guest executes.</p></div>
+<div class="ide">
+<div class="ide-toolbar"><div class="row"><span class="badge" id="runState" role="status">Ready · preview</span><button class="btn primary" id="run">Run preview</button><button class="btn danger hidden" id="stop">Stop preview</button><button class="btn quiet" id="openRunEvidence" disabled>Review result</button></div><div class="row"><button class="btn" id="reference" type="button">Load reference sample</button><button class="btn" id="saveDraft">Save draft</button><button class="btn" id="resetCode">Reset code</button><details class="menu run-options" id="runSettings"><summary>Run options</summary><div class="menu-items config-fields"><label for="scenario">Synthetic outcome</label><select id="scenario" class="select"><option value="success">Simulated pass</option><option value="failure">Simulated failure</option><option value="timeout">Simulated timeout</option></select><label for="budget">Illustrative budget</label><select id="budget" class="select"><option>60 s</option><option>120 s</option><option>1 s</option></select><span class="notice">1 vCPU · 768 MiB · 64 KiB output. Not measured.</span></div></details></div></div>
+<div class="ide-content">
+<article class="source-pane"><div class="editor-heading"><div><h2 id="editorTitle"></h2><p id="editableFile" class="notice"></p></div><span class="badge preview" id="editBadge"></span></div><label class="sr" for="source">Illustrative source editor</label><textarea id="source" class="code" spellcheck="false"></textarea><div class="editor-foot"><span id="draftState" class="notice" aria-live="polite"></span><span class="notice">Tab-local only</span></div></article>
+<button id="guideToggle" aria-expanded="false" aria-controls="guidePane">Show experiment guide</button><aside class="guide-pane" id="guidePane"><p class="eyebrow">Experiment guide</p><h2 id="guideTitle"></h2><p id="guideText"></p><div id="scope"></div><details class="details"><summary>Source scope</summary><p>Only the registered errgroup sample is editable. Other module files and tests are fixed or unavailable here.</p></details><details class="details"><summary>Run constraints</summary><p id="configSummary"></p><p>Unkernel-only. No actual Guest is launched; no runtime metrics.</p></details></aside>
+</div>
+<div class="dock"><div class="dock-top"><div role="tablist" aria-label="Run inspection" class="dock-tabs"><button role="tab" id="outputTab" aria-selected="true" aria-controls="outputPanel" data-dock="output">Output</button><button role="tab" id="debugTab" aria-selected="false" aria-controls="debugPanel" data-dock="debug">Debug / diagnostics</button></div><span class="notice" id="dockContext">No preview started</span></div>
+<div role="tabpanel" id="outputPanel" aria-labelledby="outputTab"><div id="log" class="log" role="status" aria-live="polite"></div></div>
+<div role="tabpanel" id="debugPanel" aria-labelledby="debugTab" hidden><p class="notice">Synthetic diagnostic timeline only. No debugger, breakpoints, stepping, process access or Guest runtime.</p><ul id="stages" class="stages"></ul><div id="inspectorMessage" class="callout"></div></div></div>
+</div>
+<dialog id="resetDialog" aria-labelledby="resetTitle"><h2 id="resetTitle">Reset illustrative code?</h2><p id="resetDescription">Replace the current draft and its tab-local saved copy with this experiment’s default illustrative source. Run history and evidence remain unchanged.</p><div class="action-row"><button class="btn" id="cancelReset" autofocus>Cancel</button><button class="btn danger" id="confirmReset">Reset to default</button></div></dialog>
+</section>
+<section class="page" id="evidence" aria-labelledby="evidenceTitle">
+<div class="heading"><p class="eyebrow" id="evidenceEyebrow">RUN HISTORY</p><h1 id="evidenceTitle">Run history</h1><p id="evidenceSubtitle">Synthetic records only.</p></div>
+<div id="evidenceContext"></div>
+<div class="evidence-list" id="evidenceListPanel"><div class="filterbar"><select class="select" id="byLab" style="width:min(100%,20rem)" aria-label="Experiment"><option value="">All experiments</option></select><label>UTC date <input type="date" class="select" id="byDate"></label><label for="resultFilter">Filter results</label><select class="select" id="resultFilter"><option value="all">All sample outcomes</option><option value="succeeded">Simulated pass</option><option value="failed">Simulated failure</option><option value="cancelled">Simulated cancel</option><option value="timeout">Simulated timeout</option></select></div><div id="runList" class="list" aria-live="polite"></div></div>
+<article class="panel hidden" id="evidenceDetail"></article>
+
+</section>
+<section class="page" id="environment" aria-labelledby="envTitle"><div class="heading"><h1 id="envTitle">Environment</h1><p>Local runtime configuration. Readiness is not checked in this prototype.</p></div><article class="panel"><h2>Unkernel v0.3.0-261129-61519ce · Linux ARM64</h2><dl class="fact"><dt>Go</dt><dd>1.27.4</dd><dt>Memory</dt><dd>768 MiB</dd><dt>CPU</dt><dd>1 vCPU</dd><dt>Output</dt><dd>64 KiB</dd><dt>Run deadline</dt><dd>1–120 s</dd></dl><details class="details"><summary>Readiness details</summary><p>JSPI unknown. If isolation is missing, verify COOP and COEP on the deployed site. If assets are missing, reconnect and verify the release before offline use. No fallback to host execution.</p><p>G6 static manifest SHA-256 · reference only</p><code>75e5fc4316dd6c1fcbe727b312f12e23da3ad76d9006af965f06bb75b3877db2</code><dl class="fact"><dt>Browser support</dt><dd>Not checked</dd><dt>COOP / COEP</dt><dd>Not checked</dd><dt>SharedArrayBuffer</dt><dd>Not checked</dd><dt>Asset identity</dt><dd>Not checked</dd><dt>Offline cache</dt><dd>Unknown</dd></dl></details><details class="details"><summary>Local data</summary><p>Import and reset disabled. This preview uses tab-local memory, not IndexedDB.</p><div class="actions"><button class="btn" disabled>Import local data</button><button class="btn" disabled>Reset cache</button></div></details></article></section>
+<section class="page" id="account" aria-labelledby="accountTitle"><div class="heading"><h1 id="accountTitle">Account &amp; preferences</h1><p>Guest · Local only</p></div><article class="panel"><h2>Appearance</h2><p>English · preview language. Drafts, favorites and history expire on reload.</p><p>Choose a theme for this open tab. System follows your device appearance.</p><div class="actions"><button class="btn" id="systemPref">System</button><button class="btn" id="lightPref">Light</button><button class="btn" id="darkPref">Dark</button></div><p class="notice" id="themeStatus" role="status"></p><details class="details"><summary>Access &amp; identity</summary><dl class="fact"><dt>Account</dt><dd>Guest</dd><dt>Remote execution</dt><dd>Not provided</dd><dt>Identity bridge</dt><dd>Not connected</dd><dt>Administrator</dt><dd>Not authorized</dd></dl><button class="btn" disabled>Sign in (not connected)</button><p>Admin visibility is not authorization. No account exists in this preview.</p></details><details class="details"><summary>Prototype inspection</summary><p><label><input type="checkbox" id="failSave"> Simulate draft save failure</label><br>Test empty states without deleting synthetic records. No actual Guest or verified evidence is produced.</p><div class="actions"><button class="btn" id="toggleCatalog">Show empty experiments</button><button class="btn" id="toggleHistory">Show empty history</button></div></details></article></section>
+</main><footer class="foot">Local-first · Unkernel-only · Synthetic preview · No actual Guest, account, or external network</footer></div>
+<script>
+"use strict";
+const labs=[{"id": "go-errgroup-cancellation", "experiment": "go-errgroup-cancellation", "revision": "v2", "source": {"repository": "bruceblink/forgelab", "stage_tag": "", "commit": "4ebf1c065a986751ecbefa97037c34cd150b8613", "tree": "e4ecb701ac504098db4baefb304f2ca0a37871b9"}, "editable_files": ["src/taskgroup/run.go"], "candidate": {"record": "g4-runtime-core-20261210.json", "keys": ["candidates", "errgroup-v2"]}, "reference_edit": {"record": "g2-errgroup-input-20261209.json", "file": "solution-edit.go.txt"}, "title": "Go errgroup cancellation", "description": "Observe cancellation propagation, worker shutdown, and the evidence produced by a real Guest run.", "source_inventory": {"record": "g2-errgroup-input-20261209.json", "sha256": "fddd89e1ee05119bbd648dbd7a2b58cbfc29cd9c8a0f76733ee0ecce415d1a99"}, "materialization": {"kind": "historical-errgroup", "origin_root": "experiments/go-errgroup-cancellation"}, "dependencies": [{"module_path": "golang.org/x/sync", "version": "v0.7.0", "sha256": "20b01085240e661bffc7f59383f21b90f112d669784220c6e59c801243216d22"}], "checks": 5, "artifact_sha256": "a26e316450815efbb66e01ebb5080d242a971b42783fa0362e3804942cf45e55", "base_module_sha256": "0df5ea4217806d10584abcb97ec2b38a8c47977a3f76b998fcdcd8ff3bd8e64b", "manifest_sha256": "08b148cf77e2ef5e8b3d9b70446be371946f27d2948e1bb617dad860f0af77fd", "targets": 1, "units": 4, "rev": "v2", "group": "Concurrency", "editable": true, "desc": "Observe cancellation propagation, worker shutdown, and the evidence produced by a real Guest run."}, {"id": "g3-real-module-reference", "experiment": "g3-real-module-reference", "revision": "candidate-20261209", "source": {"repository": "bruceblink/forgelab", "stage_tag": "", "commit": "8e884177deadbfc4fc0ff318f198b6e8a5bfe105", "tree": "3e2534fb07a0de18c5ff25869a173d70da80cfbd"}, "editable_files": [], "candidate": {"record": "g4-runtime-core-20261210.json", "keys": ["candidates", "real-module"]}, "reference_edit": null, "title": "Independent Go multi-package module", "description": "Run the fixed multi-package module and inspect its package-scoped test evidence.", "source_inventory": {"record": "g2-real-module-20261209.json", "sha256": "830084af93e2d611d5e7d8ceb3edad99e64fa4cea9434063ea69470fc9e48402"}, "materialization": {"kind": "repo-module", "module_root": "runner/contract/fixtures/real-go-module"}, "dependencies": [], "checks": 5, "artifact_sha256": "64be0ae586e32b9a0bd65d95e69240898dcad91c718a2b3b848cecb1f3e26db2", "base_module_sha256": "975dcfb15c5dfd531e161dfae3a9db597b0a964b7731202216f135e251524a97", "manifest_sha256": "a09c101044a01dc58acee341dc9960154cfe8163d733eda3f2904dc52e03beee", "targets": 2, "units": 7, "rev": "candidate-20261209", "group": "Module", "editable": false, "desc": "Run the fixed multi-package module and inspect its package-scoped test evidence."}, {"id": "go-sqldb-stage01", "experiment": "go-sqldb-stage01", "revision": "candidate-20261209", "source": {"repository": "bruceblink/go-sqldb", "stage_tag": "stage-01-memory-kv", "commit": "66c799227429ca9b52a291413614dd8b79a61bf1", "tree": "4a3f7dcdb7507084a399ca3450fa8b16367d4a0c"}, "editable_files": [], "candidate": {"record": "g5-stage01-admission-20261212.json", "keys": ["candidate"]}, "reference_edit": null, "title": "DBL-1 Stage 01 — Memory KV", "description": "Inspect the fixed in-memory key-value store, CRUD copy semantics, sorted bounded scans, and real Guest test evidence.", "source_inventory": {"record": "g2-inventory-20261209/stage01.json", "sha256": "de704700716efb24b901835ac11876e18385fa90d5b73488190c945391e3e626"}, "materialization": {"kind": "database-checkout"}, "dependencies": [], "checks": 2, "artifact_sha256": "889cc6d8feac0b53266dacee6c7f6e036ce3cd1b1e7310e660bfab3e9a890f1e", "base_module_sha256": "a9197e6f3c71b58915d23e36761309da0cfa3eec1072702937fc3120cb93cfce", "manifest_sha256": "55065b06b342ede14266aba000af75f06f9a4f78bf0fb018280d5562603c4a48", "targets": 1, "units": 3, "rev": "candidate-20261209", "group": "Storage", "editable": false, "desc": "Inspect the fixed in-memory key-value store, CRUD copy semantics, sorted bounded scans, and real Guest test evidence."}, {"id": "go-sqldb-stage05", "experiment": "go-sqldb-stage05", "revision": "candidate-20261209", "source": {"repository": "bruceblink/go-sqldb", "stage_tag": "stage-05-table", "commit": "7196d7fdfe513368f12ff87266100bc4945d2f73", "tree": "aa947c406017d8fa637f31b5751331cdb3c1f998"}, "editable_files": [], "candidate": {"record": "g5-stage05-admission-20261212.json", "keys": ["candidate"]}, "reference_edit": null, "title": "DBL-1 Stage 05 — Table / Schema / Codec", "description": "Inspect the fixed database module: ordered keys, paging, WAL recovery, durable KV, row codecs, and table semantics.", "source_inventory": {"record": "g2-inventory-20261209/stage05.json", "sha256": "d63b143426b9aec8eda49850872afd286b466e1dd8d4193d2ca2f5c33f44bb6d"}, "materialization": {"kind": "database-checkout"}, "dependencies": [], "checks": 47, "artifact_sha256": "16c15913e97b7a924e9b1ced01d81872f43f3619ce3989b7204d07775d753c7f", "base_module_sha256": "0ac2137b1d85fde8e457b1c160233a9c5821124f8d30c28e7f0803fd29841ab4", "manifest_sha256": "b5e13e8b94a521ee41ca015d4cdcd7aa4ee342e6bd63b0727489712b9527ff90", "targets": 7, "units": 21, "rev": "candidate-20261209", "group": "Storage", "editable": false, "desc": "Inspect the fixed database module: ordered keys, paging, WAL recovery, durable KV, row codecs, and table semantics."}, {"id": "go-sample-summary", "experiment": "go-sample-summary", "revision": "v2", "source": {"commit": "0759bc7d02641dc25d7ca6137971ae07a966f2d3", "repository": "bruceblink/forgelab", "stage_tag": "", "tree": "5c3a7e46b16ca5e3f4add44e95cad69fd639620a"}, "editable_files": [], "candidate": {"record": "g6-sample-summary-private-candidates-20261225.json", "keys": ["candidates", "v2"]}, "reference_edit": null, "title": "Go sample summary", "description": "Inspect a fixed multi-package summary module and extreme-value test evidence.", "source_inventory": {"record": "g6-sample-summary-source-v2-20261225.json", "sha256": "56d34b976ba44cba68891b82abf0b4c3478201761c02efaf62b5f16b1872b069"}, "materialization": {"kind": "repo-module", "module_root": "experiments/go-sample-summary"}, "dependencies": [], "checks": 2, "artifact_sha256": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8", "base_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9", "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da", "targets": 2, "units": 6, "rev": "v2", "group": "Module", "editable": false, "desc": "Inspect a fixed multi-package summary module and extreme-value test evidence."}];
+const demoSource='// Illustrative source, not ForgeLab experiment code.\npackage taskgroup\n\nimport "context"\n\nfunc worker(ctx context.Context) error {\n    select {\n    case <-ctx.Done():\n        return ctx.Err()\n    default:\n        return nil\n    }\n}\n';
+const fixedSource="// Fixed module source is read-only.\n// Prototype does not load actual source.\n";
+const routes=["home","catalog","workspace","evidence","environment","account"];
+const labels={idle:"Ready · preview",running:"Simulated running",succeeded:"Simulated pass",failed:"Simulated failure",cancelled:"Simulated cancel",timeout:"Simulated timeout"};
+const statusClass=s=>s==="succeeded"?"good":s==="failed"||s==="timeout"?"bad":s==="running"?"preview":s==="cancelled"?"warn":"";
+const $=id=>document.getElementById(id);
+function text(node,value){node.textContent=value}
+function elem(tag,cls,content){const e=document.createElement(tag);if(cls)e.className=cls;if(content!==undefined)e.textContent=content;return e}
+const sessions=new Map(labs.map(l=>[l.id,{draft:l.editable?demoSource:fixedSource+"\n// "+l.title+"\n// "+l.desc,saved:l.editable?demoSource:fixedSource+"\n// "+l.title+"\n// "+l.desc,hasSaved:false,reset:false,scenario:"success",budget:"60 s",state:"idle",step:-1,log:"Ready to demonstrate UI states. No actual Guest executes.",lastRun:null,mode:"output",sourceChanged:false}]));
+let current=null,page="catalog",filter="All",running=false,timer=null,generation=0,showEmpty=false,showCatalogEmpty=false,evidenceSelection=null,reviewRun=null,evidenceMode="list",resetLab=null;
+let records=[];
+const stageNames=["Initialize","Queued","Running","Sample checks","Terminal evidence"];
+function session(){return current?sessions.get(current.id):null}
+function capture(){if(!current)return;const s=session();if(current.editable&&!running)s.draft=$("source").value;if(!running){s.scenario=$("scenario").value;s.budget=$("budget").value}}
+function hashFor(){return page==="workspace"&&current?"#workspace/"+current.id:page==="evidence"&&evidenceMode==="detail"?"#evidence/"+evidenceSelection:"#"+page}
+function saveHistory(replace=false){const st={page,labId:current?.id||null,evidenceSelection,reviewRun,evidenceMode};if(replace)history.replaceState(st,"",hashFor());else if(location.hash!==hashFor())history.pushState(st,"",hashFor());else history.replaceState(st,"",hashFor())}
+function navState(){
+ $("railLab").disabled=$("currentNav").disabled=!current;
+ $("activeContext").classList.toggle("hidden",!running||page==="workspace"||page==="catalog");
+ if(current){text($("activeLabLabel"),current.title);text($("activeLabMeta"),current.rev);text($("activeLabState"),labels[session().state]);$("activeLabState").className="badge "+statusClass(session().state)}
+ document.querySelectorAll(".nav button").forEach(b=>b.dataset.page===page?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))
+}
+function closeReset(){if($("resetDialog").open)$("resetDialog").close();resetLab=null}
+function changePage(id,{push=true,focus=false}={}){
+ if(id==="home")homeView();if(!routes.includes(id)||id==="workspace"&&!current)id="catalog";
+ if(page==="workspace"&&id!==page){capture();closeReset()}
+ page=id;document.querySelectorAll(".page").forEach(e=>e.classList.toggle("active",e.id===id));
+ if(id==="catalog")renderCatalog();if(id==="workspace")renderWorkspace();if(id==="evidence")renderEvidence();
+ navState();if(push)saveHistory();window.scrollTo(0,0);
+ if(focus){const h=$(id).querySelector("h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+}
+function selectLab(id,{push=true}={}){
+ const next=labs.find(x=>x.id===id);if(!next)return;
+ if(running&&next.id!==current.id){changePage("workspace",{push});if(!push)saveHistory(true);return}
+ if(page==="workspace")capture();closeReset();current=next;changePage("workspace",{push,focus:true})
+}
+function labStatus(l){
+ const s=sessions.get(l.id);
+ if(s.state==="running")return "Preview running";
+ if(s.draft!==s.saved)return "Unsaved draft in tab";
+ if(s.hasSaved)return "Saved draft in tab";
+ if(s.reset)return "Default restored";
+ if(s.lastRun)return labels[s.state];
+ return ""
+}
+function renderCatalog(){
+ const target=$("labGrid");target.replaceChildren();
+ const q=$("catalogSearch").value.trim().toLowerCase(),results=showCatalogEmpty&&!running?[]:labs.filter(l=>(!$("stars").checked||l.star)&&(!$("path").value||l.group===$("path").value)&&(filter==="All"||l.group===filter)&&(l.title+" "+l.desc+" "+l.id+" "+l.group).toLowerCase().includes(q));
+ if(!results.length){const d=elem("div","empty");d.append(elem("h3","",showCatalogEmpty?"No available experiments in test state":"No matching experiments"),elem("p","","Restore the catalog or change the filter."));target.append(d)}
+ results.forEach(l=>{
+  const a=elem("article","catalog-item"+(current?.id===l.id?" current-lab":"")),info=elem("div");
+  info.append(elem("h3","",l.title),elem("p","",l.desc));
+  const badges=elem("div","row");badges.append(elem("span","badge",l.group),elem("span","badge",l.rev),elem("span","badge",l.editable?"Editable sample":"Fixed source · read-only"));
+  const st=labStatus(l);if(st)badges.append(elem("span","badge "+statusClass(sessions.get(l.id).state),st));info.append(badges);
+  const b=elem("button","btn",current?.id===l.id?"Resume experiment →":"Open experiment →");b.dataset.open=l.id;b.disabled=running&&current.id!==l.id;b.setAttribute("aria-label",(current?.id===l.id?"Resume ":"Open ")+l.title);
+  if(b.disabled)b.title="Finish or stop the running preview first";
+  const more=elem("details","meta");more.append(elem("summary","",l.checks+" checks · Source & scope"),elem("p","",l.id+" @ "+l.rev+" · "+(l.editable_files[0]||"No editable files")+" · Cache unknown · Suggested background: "+(l===labs[3]?"Memory KV":"Go basics")),elem("p","",l.source.repository+" @ "+l.source.commit+" · docs/audits/"+l.candidate.record));info.append(more);
+ const fav=elem("button","btn",l.star?"★ Saved":"☆ Save");fav.setAttribute("aria-pressed",!!l.star);fav.onclick=()=>{l.star=!l.star;renderCatalog();($("labGrid").querySelectorAll(".fav")[results.indexOf(l)]||$("stars")).focus()};fav.classList.add("fav");
+ const actions=elem("div","row");actions.append(fav,b);const icon=elem("div","symbol");icon.innerHTML=art(l);a.append(icon,info,actions);target.append(a)
+ });
+ $("catalogLock").classList.toggle("hidden",!running);if(running)text($("runningLabTitle"),current.title);
+ const recent=$("recentContext");recent.replaceChildren();
+ if(current&&!running){recent.append(elem("span","","Current lab · "+current.title));const st=labStatus(current);if(st)recent.append(elem("span","badge",st))}
+ const history=elem("button","btn quiet","Run history ("+records.length+" sample records) →");history.dataset.page="evidence";recent.append(history);
+ navState()
+}
+function renderWorkspace(){
+ const l=current,s=session();if(!l)return;
+ text($("workspaceTitle"),l.title);text($("workspaceSubtitle"),l.rev+" · "+(l.editable?"Editable illustrative sample":"Fixed source · read-only")+" · Synthetic preview");
+ $("scope").replaceChildren(elem("p","notice",l.id+" · "+l.units+" compile units · "+l.targets+" test targets · "+l.checks+" checks"),elem("p","","1. Inspect "+(l.editable?"the starter or reference sample":"the fixed module scope")+". 2. Choose a fixture in Run options. 3. Run and review evidence."),elem("p","notice","Test files locked · "+l.candidate.record));text($("guideTitle"),l.group);text($("guideText"),l.desc);text($("editableFile"),l.editable?"src/taskgroup/run.go":"Fixed source scope");text($("editorTitle"),l.editable?"run.go":"Fixed module source");
+ text($("editBadge"),l.editable?"Illustrative source":"Read-only source");
+ $("source").value=s.draft;$("source").readOnly=!l.editable||running;$("scenario").value=s.scenario;$("budget").value=s.budget;
+ renderDraft();renderRun();setDock(s.mode,false)
+}
+function renderDraft(){
+ const s=session();if(!s)return;
+ const caption=!current.editable?"Fixed sample · read-only; reset unavailable":s.draft!==s.saved?"Edited · unsaved tab-local draft":s.reset?"Default sample restored in this tab":s.hasSaved?"Draft saved in this open tab":"Default illustrative sample";
+ text($("draftState"),caption);
+ $("saveDraft").disabled=!current.editable||running||s.draft===s.saved&&s.hasSaved;
+ $("resetCode").disabled=!current.editable||running;
+ $("resetCode").title=!current.editable?"Registered fixed source cannot be reset":running?"Stop the preview first":"Reset the illustrative sample";
+}
+function setDock(mode,focus=true){
+ if(!session())return;
+ session().mode=mode==="debug"?"debug":"output";
+ document.querySelectorAll(".dock-tabs button").forEach(b=>{b.setAttribute("aria-selected",String(b.dataset.dock===session().mode));b.tabIndex=b.dataset.dock===session().mode?0:-1});
+ $("outputPanel").hidden=session().mode!=="output";$("debugPanel").hidden=session().mode!=="debug";
+ if(focus)$(session().mode==="debug"?"debugTab":"outputTab").focus()
+}
+function renderConfig(){const s=session();text($("configSummary"),({success:"Pass",failure:"Failure",timeout:"Timeout"}[s.scenario])+" · "+s.budget)}
+function renderRun(){
+ const s=session();if(!s)return;renderConfig();
+ $("reference").disabled=running||!current.editable;const state=s.state,step=s.step,isRun=state==="running";
+ text($("runState"),isRun?["Initializing","Queued","Running","Running"][step]:labels[state]);$("runState").className="badge "+statusClass(state);
+ $("run").classList.toggle("hidden",isRun);text($("run"),s.lastRun?"Run again":"Run preview");
+ $("stop").classList.toggle("hidden",!isRun);$("openRunEvidence").disabled=isRun||!s.lastRun;
+ $("scenario").disabled=isRun;$("budget").disabled=isRun;$("source").readOnly=!current.editable||isRun;renderDraft();
+ text($("log"),s.log);
+ text($("dockContext"),isRun?"Current preview · stage "+(step+1)+" / 4":s.lastRun?s.lastRun+" · "+labels[state]:"No preview started");
+ $("stages").replaceChildren();
+ stageNames.forEach((l,i)=>{const row=elem("li"),done=i<step,dot=elem("span","stage-dot"+(done?" done":i===step&&isRun?" now":""));dot.setAttribute("aria-hidden","true");row.append(dot,elem("span","",l),elem("small","",done?" · sample complete":i===step?(isRun?" · sample current":state==="cancelled"?" · simulated stopped":state==="timeout"?" · simulated deadline":state==="failed"?" · simulated rejection":" · not run"):" · not run"));$("stages").append(row)});
+ $("inspectorMessage").replaceChildren(elem("strong","",labels[state]),elem("p","",isRun?"Illustrative lifecycle; no actual Guest process exists.":state==="idle"?"No preview started.":(s.lastRun||"Sample result")+" · No verified runtime evidence."+(s.sourceChanged?" Editor changed after this run; record retained.":"")));
+ if(page==="home")homeView();if(page==="catalog")renderCatalog();navState()
+}
+function begin(){
+ if(running||!current)return;capture();const s=session(),labId=current.id,epoch=++generation;
+ if(current.editable&&(!s.draft.trim()||new Blob([s.draft]).size>65536)){text($("log"),"Provide 1–65536 bytes of illustrative source.");setDock("output");return}
+ s.snapshot=s.draft;setDock("output",false);running=true;s.state="running";s.step=0;s.lastRun=null;s.sourceChanged=false;
+ s.input=current.editable?(s.draft===demoSource?"Default illustrative input":"Edited illustrative input"):"Fixed sample placeholder";
+ s.log="F0 · SYNTHETIC DATA\nValidating example input — no real request.";
+ $("runSettings").open=false;closeReset();renderRun();
+ if(page==="workspace")$("stop").focus({preventScroll:true});
+ function advance(){if(!running||epoch!==generation||current.id!==labId)return;const step=s.step+1;if(step===4){finish(s.scenario==="success"?"succeeded":s.scenario==="failure"?"failed":"timeout",s.scenario==="success"?"Simulated checks passed":s.scenario==="failure"?"Simulated test exit · inspect the module checks and retry":"Simulated DEADLINE",epoch);return}
+ s.step=step;s.log+="\n"+["initializing","queued","running","running · sample checks"][step];renderRun();timer=setTimeout(advance,650)}
+ timer=setTimeout(advance,650)
+}
+function finish(state,reason,epoch){
+ if(!running||generation!==epoch)return;if(!["succeeded","failed","cancelled","timeout"].includes(state))return;clearTimeout(timer);running=false;const s=session();s.state=state;s.step=state==="succeeded"?5:s.step;s.lastRun="demo-"+String(records.length+1).padStart(3,"0");
+ records.unshift({when:new Date().toISOString(),log:s.log+"\n"+reason,snapshot:s.snapshot,id:s.lastRun,labId:current.id,lab:current.title,rev:current.rev,state,detail:reason,scenario:s.scenario,budget:s.budget,input:s.input,step:s.step});
+ s.log+="\n"+reason+"\nNo Guest was launched; no verified digest or actual duration is available.";renderRun();
+ if(page==="workspace"&&document.activeElement===$("stop"))$("run").focus({preventScroll:true});
+ if(page==="evidence")renderEvidence()
+}
+function requestReset(){
+ if(!current||!current.editable||running)return;resetLab=current.id;$("resetDialog").showModal()
+}
+function confirmReset(){
+ if(!current||!current.editable||running||resetLab!==current.id){closeReset();return}
+ const s=session();s.draft=demoSource;s.saved=demoSource;s.hasSaved=false;s.reset=true;s.sourceChanged=!!s.lastRun;
+ $("source").value=s.draft;closeReset();renderDraft();renderRun();$("resetCode").focus()
+}
+function evidenceList(){return showEmpty?[]:records.filter(x=>(!$("byLab").value||x.labId===$("byLab").value)&&(!$("byDate").value||x.when.startsWith($("byDate").value))&&($("resultFilter").value==="all"||x.state===$("resultFilter").value))}
+function renderEvidence(){
+ const list=$("runList");list.replaceChildren();const rr=evidenceList();const rec=records.find(x=>x.id===evidenceSelection);
+ const detail=evidenceMode==="detail"&&!!rec&&!showEmpty;
+ $("evidenceListPanel").classList.toggle("hidden",detail);$("evidenceDetail").classList.toggle("hidden",!detail);
+ if(detail){showRecord(rec);return}
+ text($("evidenceTitle"),"Run history");text($("evidenceEyebrow"),"");text($("evidenceSubtitle"),"Select a completed illustrative run to inspect.");
+ if(!rr.length){list.append(elem("div","empty","No matching local example runs."));navState();return}
+ rr.forEach(r=>{const row=elem("div","list-row"),d=elem("div");d.append(elem("strong","",r.lab),elem("p","",r.id+" · "+r.rev+" · "+r.when),elem("span","badge "+statusClass(r.state),labels[r.state]));const b=elem("button","btn","Inspect record");b.dataset.record=r.id;row.append(d,b);list.append(row)});navState()
+}
+function showRecord(r){
+ const contextual=r.id===reviewRun;text($("evidenceEyebrow"),contextual?"Current run":"Selected history record");
+ text($("evidenceTitle"),"Run result");text($("evidenceSubtitle"),r.lab+" · "+r.id);
+ const detail=$("evidenceDetail"),dl=elem("dl","fact");
+ [["Run",r.id],["Experiment",r.lab],["Revision",r.rev],["State",labels[r.state]],["Illustrative input",r.input||"Not recorded"],["Illustrative budget",r.budget||"Not recorded"],["Manifest digest","Not measured"],["Artifact digest","Not measured"],["Duration","Not measured"],["Source","Synthetic preview"]].forEach(([k,v])=>dl.append(elem("dt","",k),elem("dd","",v)));
+ const facts=elem("details","details");facts.open=true;facts.append(elem("summary","","Record details"),dl);
+ const result=elem("div","record-result",labels[r.state]),actions=elem("div","action-row"),historyBtn=elem("button","btn quiet","← Run history");historyBtn.id="backHistory";actions.append(historyBtn);
+ if(contextual&&current?.id===r.labId){const back=elem("button","btn primary","Return to experiment →");back.dataset.page="workspace";actions.append(back)}
+ detail.replaceChildren(elem("span","badge "+statusClass(r.state),"Synthetic result"),result,elem("p","",r.detail),elem("p","notice","No actual runtime evidence or verified digest. Source identities below are historical references only."),facts,actions);inspectRun(detail,r);navState()
+}
+function review(){if(!session()?.lastRun)return;reviewRun=session().lastRun;evidenceSelection=reviewRun;evidenceMode="detail";showEmpty=false;$("resultFilter").value="all";changePage("evidence",{focus:true})}
+const systemScheme=window.matchMedia("(prefers-color-scheme: dark)");
+let themeMode="system";
+function applyTheme(){const system=systemScheme.matches?"dark":"light";const effective=themeMode==="system"?system:themeMode;document.documentElement.dataset.theme=effective;document.documentElement.dataset.themeMode=themeMode;document.querySelector('meta[name="color-scheme"]').content=themeMode==="system"?"light dark":effective;$("theme").setAttribute("aria-pressed",String(effective==="dark"));$("systemPref").setAttribute("aria-pressed",String(themeMode==="system"));$("lightPref").setAttribute("aria-pressed",String(themeMode==="light"));$("darkPref").setAttribute("aria-pressed",String(themeMode==="dark"));text($("themeStatus"),"Current appearance: "+effective+" · "+(themeMode==="system"?"system":"manual")+". Tab-local only.");text($("systemPref"),"System ("+system+")")}
+function theme(dark){themeMode=dark?"dark":"light";applyTheme()}
+if(systemScheme.addEventListener)systemScheme.addEventListener("change",applyTheme);else if(systemScheme.addListener)systemScheme.addListener(applyTheme);
+document.addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b||b.disabled)return;
+ if(b.dataset.page){if(b.dataset.page==="evidence"){reviewRun=null;evidenceMode="list"}$("settingsMenu").open=false;changePage(b.dataset.page,{focus:true});return}
+ if(b.dataset.open){selectLab(b.dataset.open);return}
+ if(b.dataset.filter){filter=b.dataset.filter;document.querySelectorAll(".filter").forEach(x=>x.setAttribute("aria-pressed",String(x===b)));renderCatalog();return}
+ if(b.dataset.dock){setDock(b.dataset.dock);return}
+ if(b.dataset.record){reviewRun=null;evidenceSelection=b.dataset.record;evidenceMode="detail";renderEvidence();saveHistory();$("evidenceTitle").tabIndex=-1;$("evidenceTitle").focus();return}
+ if(b.id==="backHistory"){reviewRun=null;evidenceMode="list";renderEvidence();saveHistory();$("evidenceTitle").tabIndex=-1;$("evidenceTitle").focus()}
+});
+document.querySelector(".dock-tabs").addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();setDock(e.key==="Home"?"output":e.key==="End"?"debug":session().mode==="output"?"debug":"output")}});
+$("catalogSearch").addEventListener("input",renderCatalog);
+$("theme").onclick=()=>{const target=document.documentElement.dataset.theme==="dark"?"light":"dark";themeMode=target===(systemScheme.matches?"dark":"light")?"system":target;applyTheme()};$("systemPref").onclick=()=>{themeMode="system";applyTheme()};$("lightPref").onclick=()=>theme(false);$("darkPref").onclick=()=>theme(true);
+$("guideToggle").onclick=()=>{const expanded=$("guidePane").classList.toggle("mobile-open");$("guideToggle").setAttribute("aria-expanded",String(expanded));text($("guideToggle"),expanded?"Hide experiment guide":"Show experiment guide")};
+$("toggleCatalog").onclick=()=>{showCatalogEmpty=!showCatalogEmpty;text($("toggleCatalog"),showCatalogEmpty?"Restore experiments":"Show empty experiments");changePage("catalog",{focus:true})};
+$("run").onclick=begin;$("stop").onclick=()=>finish("cancelled","Simulated cancellation confirmed (no real resources exist)",generation);$("openRunEvidence").onclick=review;
+$("saveDraft").onclick=()=>{if(current?.editable&&!running){capture();if($("failSave").checked){text($("draftState"),"Save failed · draft retained in memory. Disable the simulated failure in Settings and retry before reload.");return}session().saved=session().draft;session().hasSaved=true;session().reset=false;renderDraft()}};
+$("source").oninput=()=>{if(current?.editable&&!running){const s=session();s.draft=$("source").value;s.reset=false;if(s.lastRun)s.sourceChanged=true;renderDraft();renderRun()}};
+$("resetCode").onclick=requestReset;$("confirmReset").onclick=confirmReset;$("cancelReset").onclick=()=>{closeReset();$("resetCode").focus()};$("resetDialog").addEventListener("cancel",()=>{resetLab=null});
+$("scenario").onchange=$("budget").onchange=()=>{capture();renderConfig()};$("resultFilter").onchange=renderEvidence;
+$("toggleHistory").onclick=()=>{showEmpty=!showEmpty;evidenceMode="list";text($("toggleHistory"),showEmpty?"Show sample history":"Show empty history");reviewRun=null;changePage("evidence",{focus:true})};
+window.addEventListener("popstate",e=>{
+ const parts=location.hash.slice(1).split("/"),st=e.state;
+ if(parts[0]==="workspace"){const id=st?.labId||parts[1];if(labs.some(l=>l.id===id)){selectLab(id,{push:false});return}}
+ if(parts[0]==="evidence"){evidenceSelection=st?.evidenceSelection||parts[1]||null;reviewRun=st?.reviewRun||null;evidenceMode=st?.evidenceMode||(parts[1]?"detail":"list")}
+ changePage(parts[0],{push:false})
+});
+function art(l){
+ const paths=["M5 6h8l6 10h8M5 26h8l6-10M5 16h8M22 11l5 5-5 5","M4 9l12-6 12 6-12 6zM4 16l12 6 12-6M4 23l12 6 12-6","M5 8a11 4 0 1 0 22 0 11 4 0 1 0-22 0v16a11 4 0 0 0 22 0V8M5 16a11 4 0 0 0 22 0","M4 5h24v22H4zM4 12h24M4 19h24M12 12v15","M4 27h24M7 21v-6M14 21V5M21 21V9M27 21v-4"]
+ return '<svg viewBox="0 0 32 32" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="'+paths[labs.indexOf(l)]+'"/></svg>'
+}
+function homeView(){
+ const h=$("resume"),last=records[0];h.replaceChildren(elem("h2","",current?.title||"Start your first experiment"),elem("p","",last?"Latest · "+last.lab+" · "+labels[last.state]+" · "+last.when:"No runs in this tab."));
+ if(current){const b=elem("button","btn primary","Resume workspace →");b.dataset.page="workspace";h.append(b)}
+ for(const l of labs){const s=sessions.get(l.id);if(s.hasSaved||s.saved!==s.draft){const b=elem("button","btn",l.title+(s.saved===s.draft?" · Saved draft":" · Unsaved draft"));b.dataset.open=l.id;b.disabled=running&&l!==current;h.append(b)}}
+}
+$("stars").onchange=$("path").onchange=renderCatalog;
+for(const l of labs)$("byLab").add(new Option(l.title,l.id))
+$("byDate").onchange=$("byLab").onchange=renderEvidence;
+$("reference").onclick=()=>{
+ if(!current?.editable||running||!confirm("Replace this draft with an illustrative example? Saved copy remains unchanged."))return;
+ $("source").value=demoSource.split("func worker")[0]+"// Reference pattern only. No real solution is loaded.\nfunc wait(ctx context.Context) error {\n    <-ctx.Done()\n    return ctx.Err()\n}\n";$("source").oninput();$("source").focus()
+}
+function inspectRun(d,r){
+ const l=labs.find(x=>x.id===r.labId),ok=r.state==="succeeded",fail=r.state==="failed";
+ const [reason,phase,code]={succeeded:["accepted",null,null],failed:["test_error","test","TEST_EXIT"],timeout:["deadline_exceeded","deadline","DEADLINE"],cancelled:["cancelled","cancel","ABORTED"]}[r.state]
+ const sample={synthetic:true,verified:false,run_id:r.id,experiment:l.id,revision:r.rev,time_utc:r.when,source_commit:"cbebcfd3711f173d1934cf4203e2ccf8623e77e8",state:r.state,reason,failure_phase:phase,error_code:code,timeout_ms:parseInt(r.budget)*1000,input:r.input,effective_module_sha256:null,guest_stop:null,worker_terminate:null,log:r.log,checks:Array.from({length:l.checks},(_,i)=>({fixture:i+1,status:ok?"PASS":fail&&i===0?"FAIL":"unknown"})),reference_only:{source:l.source,record:l.candidate.record,manifest_sha256:l.manifest_sha256,artifact_sha256:l.artifact_sha256,base_module_sha256:l.base_module_sha256}}
+ const block=(title,body)=>{let t=elem("details","details");t.append(elem("summary","",title),elem("pre","",body));d.append(t)}
+ d.append(elem("h2","",r.state+" / "+reason),elem("p","",code?phase+" · "+code+" · "+({failed:"Review the sample check, then rerun.",timeout:"Review the deadline and retry.",cancelled:"Stopped. Start a new preview when ready."})[r.state]:"Fixture only. No acceptance granted."))
+ block("Checks · "+l.checks+" synthetic slots",sample.checks.map(c=>"Sample "+c.fixture+"   "+c.status).join("\n"))
+ block("Guest & log · synthetic",r.log+"\nActual Guest stages, stop and Worker termination unknown.")
+ block("Source & reference identities · not observed",JSON.stringify(sample.reference_only,null,2))
+ const b=elem("button","btn primary","Export synthetic JSON");b.onclick=()=>{const a=elem("a");a.download=r.id+"-synthetic.json";a.href=URL.createObjectURL(new Blob([JSON.stringify(sample,null,2)],{type:"application/json"}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+ const go=elem("button","btn","Open workspace");go.dataset.open=l.id;go.disabled=running&&current!==l
+ const row=elem("div","actions");row.append(b,go);d.append(row)
+ const peers=records.filter(p=>p!==r&&p.labId===r.labId&&p.rev===r.rev)
+ const out=elem("p","notice","No other runs for this revision.");if(peers.length){const sel=elem("select","select");sel.setAttribute("aria-label","Compare same revision");for(const p of peers)sel.add(new Option("Compare with "+p.id,p.id));sel.onchange=()=>{const p=peers.find(x=>x.id===sel.value);text(out,r.id+" "+r.state+" / "+p.id+" "+p.state+" · "+(p.snapshot===r.snapshot?"Same sample text":"Different sample text")+" · "+r.budget+" vs "+p.budget+" · No timing comparison.")};d.append(sel);sel.onchange()}d.append(out)
+}
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="k"){e.preventDefault();changePage("catalog");$("catalogSearch").focus()}})
+
+const parts=location.hash.slice(1).split("/");if(parts[0]==="workspace")current=labs.find(l=>l.id===parts[1])||null;if(parts[0]==="evidence"&&parts[1]){evidenceSelection=parts[1];evidenceMode="detail"}
+changePage(parts[0]||"catalog",{push:false});saveHistory(true);applyTheme();
+
+</script></body></html>
