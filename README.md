@@ -22,7 +22,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 - [x] **G3 — 通用 Module Builder。** [构建图阶段](docs/audits/g3-module-graph-20261209.md) 与 [完整制品阶段](docs/audits/g3-module-bundle-20261209.md) 已验收；四个固定输入实际 Bundle、Manifest、私有候选 Registry 均通过 G1 校验，35 个编译单元、11 个 AArch64 目标通过参考编译与链接；19 项构建图、13 项制品回归、独立冷缓存 24 对输出均通过。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，主线复验通过。
 - [x] **G4 — 统一 Runner v2。** [G4 退出验收](docs/audits/g4-exit-acceptance-20261211.md)、[PR #54](https://github.com/bruceblink/forgelab/pull/54#issuecomment-7625502081) 和 [Issue #46](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7625513822) 已完成，技术退出 PASS。
 - [x] **G5 — 真实 Guest 验收。** errgroup、独立固定多包、Stage 01 与 Stage 05 四个正式开发主线实验均通过；[PR #66 准确主线退出回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191) 确认正向 33/33、负向 17/17、原 Guest 19/19、Stage 05 Guest 5/5、四实验真实离线及生命周期矩阵通过。G5 技术退出 PASS。
-- [ ] **G6 — 平台核心冻结（进行中）。** 第五项独立模块 sample-summary v2 已通过主线技术验收；[核心文件清单与变更范围检查](docs/core-inventory.md) 已合并，历史准确主线 CI 和静态归档已复核。发布证据预检与签名核心转换仍属研究。核心维护授权、真实信任根和状态治理、发布技术门禁及最终准确主线验收仍待完成；尚未 CORE_FROZEN。
+- [ ] **G6 — 平台核心冻结。** 简化方案采用本机验收、现有核心清单和 GitHub 主线保护。开发基线已在本机验收，主线保护待生效。见 [G6 冻结回执](DEVELOPMENT_PLAN.md#g6-冻结回执)。
 
 G3 验收主线：[`2e9a235c6e629bb31d021bb9c9f2002079996562`](https://github.com/bruceblink/forgelab/commit/2e9a235c6e629bb31d021bb9c9f2002079996562)；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G3 [最终验收决议](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7573255604) 与 [冷缓存复验](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7553673465) 可独立复核。
 
@@ -65,9 +65,9 @@ corepack pnpm@12.24.0 run dev
 
 ## 贡献流程
 
-从最新 `main` 创建独立分支。完成真实浏览器验收后提交 PR，经过审阅和 CI 验收，再使用 Rebase and Merge 合并。不要直接修改 `main`，不要绕过 CI，不要重写历史。提交作者使用 GitHub noreply 邮箱。
+从最新 `main` 创建独立分支。用 `python3 -B scripts/check-core-inventory.py --base <准确的主线基线>` 检查普通 PR 的核心字节和变更范围。本机验收和负责人核对通过后，通过 PR 使用 Rebase and Merge 合并。核心维护、主线保护及冻结状态见 [G6 冻结与维护流程](DEVELOPMENT_PLAN.md#g6-冻结与维护流程)。
 
-统一 Go 工具链固定 `1.27.4`；语言级别来自各固定 module 的 go.mod。新版不维护旧协议兼容层。上面的命令对应现行 Runner v2 本地参考构建；完整产品、离线、生命周期与阶段验收须以精确提交的 CI 和审查为准。CI 仅自动运行于 main push 与目标为 main 的 PR；两套工作流按同一明确路径排除清单跳过纯说明文档/指定示意图变更，其他任何路径（含审计、源码、实验、依赖、测试、CHANGELOG 和发布治理）仍触发完整门禁。两套工作流保留手动完整运行；纯文档 PR 不部署，且跳过不能作为技术或发布验收。详见 [CI 策略](docs/ci-policy.md)。
+统一 Go 工具链固定 `1.27.4`，语言级别来自各固定 module 的 go.mod。上面的命令对应现行 Runner v2 本地参考构建。正式发布按准确提交验收测试及制品，保留签名、来源证明和部署授权。工作流触发与正式发布详见 [CI 策略](docs/ci-policy.md) 和 [Release 规范](docs/release.md)。
 
 ## 版本与发布
 
