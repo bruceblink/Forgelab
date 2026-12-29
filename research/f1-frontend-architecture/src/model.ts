@@ -32,7 +32,10 @@ export function parseRoute(hash: string, experiments: readonly Experiment[]): Ro
 export function workspaceHref(row: Experiment): string {
   return "#workspace/" + row.digest;
 }
-export function filterCatalog(rows: readonly Experiment[], query: string): readonly Experiment[] {
+export function filterCatalog(
+  rows: readonly Experiment[], query: string, extraFields?: (row: Experiment) => readonly string[]
+): readonly Experiment[] {
   const needle = query.trim().toLowerCase();
-  return rows.filter(row => [row.title,row.description,row.experiment,row.revision].some(x => x.toLowerCase().includes(needle)));
+  return rows.filter(row => [row.title,row.description,row.experiment,row.revision,...(extraFields?.(row) ?? [])]
+    .some(x => x.toLowerCase().includes(needle)));
 }
