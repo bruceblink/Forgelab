@@ -1,6 +1,6 @@
 # ForgeLab 线性开发计划：平台冻结与实验扩展
 
-现行计划，2026-12-28。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
+现行计划，2026-12-29。此文件是唯一活动开发计划；[统一 Runner Contract](runner/contract/contract.md) 是唯一执行语义来源，[目标架构](docs/design.md) 定义模块职责。旧的八阶段计划保留在 [PR #36 合并基线](https://github.com/bruceblink/forgelab/blob/d93b0d4cd7419fa01da32609280489ad970e37a5/DEVELOPMENT_PLAN.md)，不再作为平行开发路线。
 
 ## 1. 最终产品与开发边界
 
@@ -18,7 +18,17 @@ WIP=1 实现切片；并行只允许 F0 只读设计与 A 原有验收。A 未�
 
 ## 2. 当前事实与冻结状态
 
-**主线核查基线（2026-12-28）：** 本次更新基于 `f6ec8d344a5a4af0938334ffd7999d0d2e968229`，Git Tree `0054555cd703d637e83fcf0b1ce3cfda8e8f07d4`。G0–G5 已通过，G6 仍为 PARTIAL，尚未 CORE_FROZEN。第五个独立模块 sample-summary v2 已完成产品主线技术验收；核心清单与范围检查已合并，准确历史主线 CI 与静态归档复核通过。发布预检和核心签名转换仍是研究原型。当前活动顺序是完成 G6 核心维护和发布技术门禁、准确主线全量验收，再推进 F1–F4，最后进入 B；F0 可独立设计。历史提交的 CI 不自动证明本次基线或最终冻结通过。
+2026-12-29 同步主线至 `f069147bc80dac2c6162f7287e8f3e6a0249d061`，Git Tree `2e10df184a43e39d5812d470223df05f3b1b1501`。G6 已合入离线恢复证据工具、归档快照修复、Python 3.14 SQLite 连接清理和 ZIP 元数据预算。最后一项合并后远端开放 PR 为 0。相关合并记录见 [PR #93](https://github.com/bruceblink/Forgelab/pull/93)、[PR #94](https://github.com/bruceblink/Forgelab/pull/94)、[PR #95](https://github.com/bruceblink/Forgelab/pull/95) 和 [PR #96](https://github.com/bruceblink/Forgelab/pull/96)。
+
+本次按负责人要求在本机使用 Python 3.14.11 验收。固定输入重新构建 5 个实验与 57 个静态文件，共 144,217,878 字节。静态清单 SHA-256 为 `75e5fc4316dd6c1fcbe727b312f12e23da3ad76d9006af965f06bb75b3877db2`。产品构建输入对应 `9d0405af60ee998ca28d6e9d3d52b5276f0df8d1`，之后至 `f069147` 的差异仅涉及发布预检研究的三个文件。主线核心清单校验通过，共 262 个文件。
+
+本机重新打包的静态 ZIP 通过逐文件复验，SHA-256 为 `5b03fd941b669bc88d1d0aa56019c16c259cdc38ae3d4ec08025f8d7f3fed0c1`。ZIP 预算和 SQLite 状态研究分别在 Python 普通、优化模式下各通过 16 项与 63 项。Web 单测 85 项、G1 契约 341 项及真实 Chromium 制品复核 61 项通过。三个 Guest 集成分组分别通过 19、5 和 8 个场景，覆盖 Stage 01、Stage 05 和 sample-summary v1/v2。HTTP 离线矩阵通过，含断网重启、更新回退与崩溃恢复。
+
+首轮并行运行时 Stage 05 触发运行超时。改为串行后，工作区隔离通过 1 项，五实验 Chromium 离线回归通过 6 项，Stage 05 浏览器生命周期通过 3 项。复跑沿用原有超时配置。五实验从同一缓存运行，核验了 21 项离线资源，服务端收到的离线应用资源请求为 0。全量浏览器的 39 项通过记录来自上一轮本机验收，对应同一静态清单摘要。
+
+G0–G5 已通过，G6 仍为 PARTIAL。主线当前未启用分支保护，核心维护接入依赖真实签名公钥、独立审核身份及由独立设施保存的可信检查点。落实后再审查准确安装转换，完成 G6 退出验收，再推进 F1–F4。F0 仍可独立设计。
+
+**历史主线核查基线（2026-12-28）：** `f6ec8d344a5a4af0938334ffd7999d0d2e968229`，Git Tree `0054555cd703d637e83fcf0b1ce3cfda8e8f07d4`。第五个独立模块 sample-summary v2 已完成产品主线技术验收，核心清单与范围检查已合并。
 
 该基线的 [CI](https://github.com/bruceblink/forgelab/actions/runs/52197481782) 和 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/52197482808) 四项作业已成功；这是准确提交的 CI 结果，不能单独作为 G6 退出回执。
 
