@@ -1,0 +1,41 @@
+{
+  "synthetic": true,
+  "verified": false,
+  "run_id": "demo-020",
+  "experiment": "go-sample-summary",
+  "revision": "v2",
+  "time_utc": "2026-12-29T04:10:21.645Z",
+  "source_commit": "cbebcfd3711f173d1934cf4203e2ccf8623e77e8",
+  "state": "succeeded",
+  "reason": "accepted",
+  "failure_phase": null,
+  "error_code": null,
+  "timeout_ms": 60000,
+  "input": "Fixed sample placeholder",
+  "effective_module_sha256": null,
+  "guest_stop": null,
+  "worker_terminate": null,
+  "log": "F0 · SYNTHETIC DATA\nValidating example input — no real request.\nqueued\nrunning\nrunning · sample checks\nSimulated checks passed",
+  "checks": [
+    {
+      "fixture": 1,
+      "status": "PASS"
+    },
+    {
+      "fixture": 2,
+      "status": "PASS"
+    }
+  ],
+  "reference_only": {
+    "source": {
+      "commit": "0759bc7d02641dc25d7ca6137971ae07a966f2d3",
+      "repository": "bruceblink/forgelab",
+      "stage_tag": "",
+      "tree": "5c3a7e46b16ca5e3f4add44e95cad69fd639620a"
+    },
+    "record": "g6-sample-summary-private-candidates-20261225.json",
+    "manifest_sha256": "40abc73f0aeed461272994d1c3d42c082de2b56209647d8bd8d2fa2c2f1904da",
+    "artifact_sha256": "4a9de511ec1683eca273b6dc017a6c00f7f07769f21d8865531bb9cdadba73c8",
+    "base_module_sha256": "9be3a1ee5262cae87a9394ab523c124cbc960eb4a991c65993fc5ea5ec4549f9"
+  }
+}

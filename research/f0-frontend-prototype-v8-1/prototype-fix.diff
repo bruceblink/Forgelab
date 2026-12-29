@@ -1,0 +1,45 @@
+--- ../ForgeLab-F0-V8.html	2026-12-29 12:00:26.906600390 +0800
++++ ForgeLab-F0-V8.html	2026-12-29 12:09:23.418172658 +0800
+@@ -203,6 +203,21 @@
+ }
+ @media(max-width:84.99em){.rail{display:none}}
+ @media(max-width:42rem){.menu-items,.select-filter .filterbar{position:static!important;width:100%!important}.menu[open]{width:100%}.top{position:static}}
++
++/* F0 V8 browser review correction: closed disclosures must not expose controls.
++   Anchor the narrow-screen menu to the full header, rather than its summary. */
++.menu:not([open]) > .menu-items {display:none !important}
++@media(max-width:42rem){
++ .top-inner{position:relative}
++ #settingsMenu{position:static;min-width:0;width:auto}
++ #settingsMenu[open]{width:auto}
++ #settingsMenu .menu-items{
++  position:absolute!important;top:calc(100% - .5rem);right:.75rem;left:auto!important;
++  width:min(20rem,calc(100% - 1.5rem))!important;min-width:0!important;
++  max-width:calc(100% - 1.5rem)!important;z-index:50;
++ }
++ #settingsMenu .menu-items button{width:100%;white-space:normal;text-align:start;overflow-wrap:anywhere}
++}
+ </style></head><body><div class="shell">
+ <header class="top"><div class="top-inner">
+ <button class="brand" data-page="catalog" aria-label="ForgeLab experiments"><span class="mark">FL</span><span>ForgeLab</span></button>
+@@ -272,7 +287,7 @@
+ function changePage(id,{push=true,focus=false}={}){
+  if(id==="home")homeView();if(!routes.includes(id)||id==="workspace"&&!current)id="catalog";
+  if(page==="workspace"&&id!==page){capture();closeReset()}
+- page=id;document.querySelectorAll(".page").forEach(e=>e.classList.toggle("active",e.id===id));
++ $("settingsMenu").open=false;page=id;document.querySelectorAll(".page").forEach(e=>e.classList.toggle("active",e.id===id));
+  if(id==="catalog")renderCatalog();if(id==="workspace")renderWorkspace();if(id==="evidence")renderEvidence();
+  navState();if(push)saveHistory();window.scrollTo(0,0);
+  if(focus){const h=$(id).querySelector("h1");if(h){h.tabIndex=-1;h.focus({preventScroll:true})}}
+@@ -403,6 +418,11 @@
+ function applyTheme(){const system=systemScheme.matches?"dark":"light";const effective=themeMode==="system"?system:themeMode;document.documentElement.dataset.theme=effective;document.documentElement.dataset.themeMode=themeMode;document.querySelector('meta[name="color-scheme"]').content=themeMode==="system"?"light dark":effective;$("theme").setAttribute("aria-pressed",String(effective==="dark"));$("systemPref").setAttribute("aria-pressed",String(themeMode==="system"));$("lightPref").setAttribute("aria-pressed",String(themeMode==="light"));$("darkPref").setAttribute("aria-pressed",String(themeMode==="dark"));text($("themeStatus"),"Current appearance: "+effective+" · "+(themeMode==="system"?"system":"manual")+". Tab-local only.");text($("systemPref"),"System ("+system+")")}
+ function theme(dark){themeMode=dark?"dark":"light";applyTheme()}
+ if(systemScheme.addEventListener)systemScheme.addEventListener("change",applyTheme);else if(systemScheme.addListener)systemScheme.addListener(applyTheme);
++document.addEventListener("keydown",e=>{
++ if(e.key!=="Escape")return;
++ const menu=e.target.closest("details.menu[open],details.select-filter[open]");
++ if(menu){e.preventDefault();menu.open=false;menu.querySelector("summary")?.focus()}
++});
+ document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b||b.disabled)return;
+  if(b.dataset.page){if(b.dataset.page==="evidence"){reviewRun=null;evidenceMode="list"}$("settingsMenu").open=false;changePage(b.dataset.page,{focus:true});return}

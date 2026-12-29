@@ -1,0 +1,6 @@
+go-errgroup-cancellation v2 4 scenarios OK
+g3-real-module-reference candidate-20261209 4 scenarios OK
+go-sqldb-stage01 candidate-20261209 4 scenarios OK
+go-sqldb-stage05 candidate-20261209 4 scenarios OK
+go-sample-summary v2 4 scenarios OK
+PASS · Node DOM doubles only · no layout or Guest

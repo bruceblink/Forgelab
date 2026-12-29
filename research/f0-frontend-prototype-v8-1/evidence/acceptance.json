@@ -1,0 +1,2000 @@
+{
+  "html_sha256": "833362a78b442d5bef4607641f151f846da917f3969046da687394ce06035fe7",
+  "started_utc": "2026-12-29T04:09:38.883499+00:00",
+  "host": "Linux-6.12.123-fly-x86_64-with-glibc2.43",
+  "workflow": [
+    {
+      "name": "catalog IDs, search, learning path, favorite, keyboard search",
+      "pass": true
+    },
+    {
+      "name": "draft save, keyboard dialog cancel, focus restitution",
+      "pass": true
+    },
+    {
+      "name": "four read-only labs, editable draft isolation",
+      "pass": true
+    },
+    {
+      "name": "open go-errgroup-cancellation",
+      "pass": true
+    },
+    {
+      "name": "go-errgroup-cancellation stop",
+      "pass": true
+    },
+    {
+      "name": "go-errgroup-cancellation failure",
+      "pass": true
+    },
+    {
+      "name": "go-errgroup-cancellation timeout",
+      "pass": true
+    },
+    {
+      "name": "go-errgroup-cancellation success",
+      "pass": true
+    },
+    {
+      "name": "open g3-real-module-reference",
+      "pass": true
+    },
+    {
+      "name": "g3-real-module-reference stop",
+      "pass": true
+    },
+    {
+      "name": "g3-real-module-reference failure",
+      "pass": true
+    },
+    {
+      "name": "g3-real-module-reference timeout",
+      "pass": true
+    },
+    {
+      "name": "g3-real-module-reference success",
+      "pass": true
+    },
+    {
+      "name": "open go-sqldb-stage01",
+      "pass": true
+    },
+    {
+      "name": "go-sqldb-stage01 stop",
+      "pass": true
+    },
+    {
+      "name": "go-sqldb-stage01 failure",
+      "pass": true
+    },
+    {
+      "name": "go-sqldb-stage01 timeout",
+      "pass": true
+    },
+    {
+      "name": "go-sqldb-stage01 success",
+      "pass": true
+    },
+    {
+      "name": "open go-sqldb-stage05",
+      "pass": true
+    },
+    {
+      "name": "go-sqldb-stage05 stop",
+      "pass": true
+    },
+    {
+      "name": "go-sqldb-stage05 failure",
+      "pass": true
+    },
+    {
+      "name": "go-sqldb-stage05 timeout",
+      "pass": true
+    },
+    {
+      "name": "go-sqldb-stage05 success",
+      "pass": true
+    },
+    {
+      "name": "open go-sample-summary",
+      "pass": true
+    },
+    {
+      "name": "go-sample-summary stop",
+      "pass": true
+    },
+    {
+      "name": "go-sample-summary failure",
+      "pass": true
+    },
+    {
+      "name": "go-sample-summary timeout",
+      "pass": true
+    },
+    {
+      "name": "go-sample-summary success",
+      "pass": true
+    },
+    {
+      "name": "evidence filter, same-version comparison, focus, JSON download",
+      "pass": true
+    },
+    {
+      "name": "keyboard roving focus in output/debug tabs",
+      "pass": true
+    },
+    {
+      "name": "save failure retains draft, retry succeeds",
+      "pass": true
+    },
+    {
+      "name": "manual and system themes",
+      "pass": true
+    },
+    {
+      "name": "no external network or page errors",
+      "pass": true
+    },
+    {
+      "name": "1440x900 light 100% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "1440x900 light 200% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "1440x900 dark 100% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "1440x900 dark 200% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "1280x800 light 100% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "1280x800 light 200% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "1280x800 dark 100% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "1280x800 dark 200% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "768x1024 light 100% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "768x1024 light 200% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "768x1024 dark 100% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "768x1024 dark 200% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "390x844 light 100% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "390x844 light 200% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark 100% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "390x844 dark 200% expanded menu and keyboard dismissal",
+      "pass": true
+    },
+    {
+      "name": "390 touch context, guide, options, 44px controls, cancellation and evidence",
+      "pass": true
+    }
+  ],
+  "layouts": [
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "home",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "home",
+      "rootFont": "16px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "catalog",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "catalog",
+      "rootFont": "16px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "workspace",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "workspace",
+      "rootFont": "16px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "evidence",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "evidence",
+      "rootFont": "16px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "environment",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "environment",
+      "rootFont": "16px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "account",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "account",
+      "rootFont": "16px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "home",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "home",
+      "rootFont": "32px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "catalog",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "catalog",
+      "rootFont": "32px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "workspace",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "workspace",
+      "rootFont": "32px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "evidence",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "evidence",
+      "rootFont": "32px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "environment",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "environment",
+      "rootFont": "32px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "account",
+      "observed_theme": "light",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "account",
+      "rootFont": "32px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "home",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "home",
+      "rootFont": "16px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "catalog",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "catalog",
+      "rootFont": "16px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "workspace",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "workspace",
+      "rootFont": "16px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "evidence",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "evidence",
+      "rootFont": "16px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "environment",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "environment",
+      "rootFont": "16px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "account",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "account",
+      "rootFont": "16px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "home",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "home",
+      "rootFont": "32px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "catalog",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "catalog",
+      "rootFont": "32px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "workspace",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "workspace",
+      "rootFont": "32px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "evidence",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "evidence",
+      "rootFont": "32px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "environment",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "environment",
+      "rootFont": "32px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1440,
+        900
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "account",
+      "observed_theme": "dark",
+      "innerWidth": 1440,
+      "innerHeight": 900,
+      "scrollWidth": 1440,
+      "activePage": "account",
+      "rootFont": "32px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "home",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "home",
+      "rootFont": "16px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "catalog",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "catalog",
+      "rootFont": "16px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "workspace",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "workspace",
+      "rootFont": "16px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "evidence",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "evidence",
+      "rootFont": "16px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "environment",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "environment",
+      "rootFont": "16px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "account",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "account",
+      "rootFont": "16px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "home",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "home",
+      "rootFont": "32px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "catalog",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "catalog",
+      "rootFont": "32px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "workspace",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "workspace",
+      "rootFont": "32px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "evidence",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "evidence",
+      "rootFont": "32px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "environment",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "environment",
+      "rootFont": "32px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "account",
+      "observed_theme": "light",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "account",
+      "rootFont": "32px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "home",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "home",
+      "rootFont": "16px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "catalog",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "catalog",
+      "rootFont": "16px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "workspace",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "workspace",
+      "rootFont": "16px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "evidence",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "evidence",
+      "rootFont": "16px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "environment",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "environment",
+      "rootFont": "16px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "account",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "account",
+      "rootFont": "16px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "home",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "home",
+      "rootFont": "32px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "catalog",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "catalog",
+      "rootFont": "32px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "workspace",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "workspace",
+      "rootFont": "32px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "evidence",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "evidence",
+      "rootFont": "32px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "environment",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "environment",
+      "rootFont": "32px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        1280,
+        800
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "account",
+      "observed_theme": "dark",
+      "innerWidth": 1280,
+      "innerHeight": 800,
+      "scrollWidth": 1280,
+      "activePage": "account",
+      "rootFont": "32px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "home",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "home",
+      "rootFont": "16px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "catalog",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "catalog",
+      "rootFont": "16px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "workspace",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "workspace",
+      "rootFont": "16px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "evidence",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "evidence",
+      "rootFont": "16px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "environment",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "environment",
+      "rootFont": "16px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "account",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "account",
+      "rootFont": "16px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "home",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "home",
+      "rootFont": "32px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "catalog",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "catalog",
+      "rootFont": "32px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "workspace",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "workspace",
+      "rootFont": "32px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "evidence",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "evidence",
+      "rootFont": "32px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "environment",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "environment",
+      "rootFont": "32px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "account",
+      "observed_theme": "light",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "account",
+      "rootFont": "32px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "home",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "home",
+      "rootFont": "16px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "catalog",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "catalog",
+      "rootFont": "16px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "workspace",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "workspace",
+      "rootFont": "16px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "evidence",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "evidence",
+      "rootFont": "16px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "environment",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "environment",
+      "rootFont": "16px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "account",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "account",
+      "rootFont": "16px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "home",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "home",
+      "rootFont": "32px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "catalog",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "catalog",
+      "rootFont": "32px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "workspace",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "workspace",
+      "rootFont": "32px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "evidence",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "evidence",
+      "rootFont": "32px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "environment",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "environment",
+      "rootFont": "32px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        768,
+        1024
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "account",
+      "observed_theme": "dark",
+      "innerWidth": 768,
+      "innerHeight": 1024,
+      "scrollWidth": 768,
+      "activePage": "account",
+      "rootFont": "32px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "home",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "home",
+      "rootFont": "16px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "catalog",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "catalog",
+      "rootFont": "16px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "workspace",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "workspace",
+      "rootFont": "16px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "evidence",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "evidence",
+      "rootFont": "16px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "environment",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "environment",
+      "rootFont": "16px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 100,
+      "page": "account",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "account",
+      "rootFont": "16px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "home",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "home",
+      "rootFont": "32px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "catalog",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "catalog",
+      "rootFont": "32px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "workspace",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "workspace",
+      "rootFont": "32px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "evidence",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "evidence",
+      "rootFont": "32px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "environment",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "environment",
+      "rootFont": "32px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "light",
+      "root_font_percent": 200,
+      "page": "account",
+      "observed_theme": "light",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "account",
+      "rootFont": "32px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "home",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "home",
+      "rootFont": "16px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "catalog",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "catalog",
+      "rootFont": "16px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "workspace",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "workspace",
+      "rootFont": "16px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "evidence",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "evidence",
+      "rootFont": "16px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "environment",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "environment",
+      "rootFont": "16px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 100,
+      "page": "account",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "account",
+      "rootFont": "16px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "home",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "home",
+      "rootFont": "32px",
+      "heading": "Research home",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "catalog",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "catalog",
+      "rootFont": "32px",
+      "heading": "Experiments",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "workspace",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "workspace",
+      "rootFont": "32px",
+      "heading": "Go errgroup cancellation",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "evidence",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "evidence",
+      "rootFont": "32px",
+      "heading": "Run history",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "environment",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "environment",
+      "rootFont": "32px",
+      "heading": "Environment",
+      "offscreen": [],
+      "pass": true
+    },
+    {
+      "viewport": [
+        390,
+        844
+      ],
+      "theme": "dark",
+      "root_font_percent": 200,
+      "page": "account",
+      "observed_theme": "dark",
+      "innerWidth": 390,
+      "innerHeight": 844,
+      "scrollWidth": 390,
+      "activePage": "account",
+      "rootFont": "32px",
+      "heading": "Account & preferences",
+      "offscreen": [],
+      "pass": true
+    }
+  ],
+  "page_errors": [],
+  "network_requests": [],
+  "screenshots": [
+    "screenshots/1440x900-light-home.png",
+    "screenshots/1440x900-light-catalog.png",
+    "screenshots/1440x900-light-workspace.png",
+    "screenshots/1440x900-light-evidence.png",
+    "screenshots/1440x900-light-environment.png",
+    "screenshots/1440x900-light-account.png",
+    "screenshots/1440x900-dark-home.png",
+    "screenshots/1440x900-dark-catalog.png",
+    "screenshots/1440x900-dark-workspace.png",
+    "screenshots/1440x900-dark-evidence.png",
+    "screenshots/1440x900-dark-environment.png",
+    "screenshots/1440x900-dark-account.png",
+    "screenshots/1280x800-light-home.png",
+    "screenshots/1280x800-light-catalog.png",
+    "screenshots/1280x800-light-workspace.png",
+    "screenshots/1280x800-light-evidence.png",
+    "screenshots/1280x800-light-environment.png",
+    "screenshots/1280x800-light-account.png",
+    "screenshots/1280x800-dark-home.png",
+    "screenshots/1280x800-dark-catalog.png",
+    "screenshots/1280x800-dark-workspace.png",
+    "screenshots/1280x800-dark-evidence.png",
+    "screenshots/1280x800-dark-environment.png",
+    "screenshots/1280x800-dark-account.png",
+    "screenshots/768x1024-light-home.png",
+    "screenshots/768x1024-light-catalog.png",
+    "screenshots/768x1024-light-workspace.png",
+    "screenshots/768x1024-light-evidence.png",
+    "screenshots/768x1024-light-environment.png",
+    "screenshots/768x1024-light-account.png",
+    "screenshots/768x1024-dark-home.png",
+    "screenshots/768x1024-dark-catalog.png",
+    "screenshots/768x1024-dark-workspace.png",
+    "screenshots/768x1024-dark-evidence.png",
+    "screenshots/768x1024-dark-environment.png",
+    "screenshots/768x1024-dark-account.png",
+    "screenshots/390x844-light-home.png",
+    "screenshots/390x844-light-catalog.png",
+    "screenshots/390x844-light-workspace.png",
+    "screenshots/390x844-light-evidence.png",
+    "screenshots/390x844-light-environment.png",
+    "screenshots/390x844-light-account.png",
+    "screenshots/390x844-dark-home.png",
+    "screenshots/390x844-dark-catalog.png",
+    "screenshots/390x844-dark-workspace.png",
+    "screenshots/390x844-dark-evidence.png",
+    "screenshots/390x844-dark-environment.png",
+    "screenshots/390x844-dark-account.png"
+  ],
+  "browser": "161.0.8219.4",
+  "ended_utc": "2026-12-29T04:10:38.685270+00:00",
+  "summary": {
+    "workflow_pass": 50,
+    "workflow_total": 50,
+    "layout_pass": 96,
+    "layout_total": 96,
+    "page_errors": 0,
+    "external_requests": 0,
+    "screenshots": 48
+  }
+}
