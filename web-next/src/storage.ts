@@ -1,0 +1,186 @@
+// Read-only adapter for the existing v2 workspace records. Storage and product
+// wiring are supplied by the caller. This module cannot save, migrate or run.
+export type WorkspaceBinding = Readonly<{
+  experiment: string;
+  revision: string;
+  manifest_sha256: string;
+  editable_files: readonly string[];
+  limits: Readonly<{timeout_ms: number}>;
+}>;
+
+export type WorkspaceSelection = Readonly<{
+  defaultBinding: WorkspaceBinding;
+  resolve(digest: string): WorkspaceBinding;
+  keysFor(binding: WorkspaceBinding): Readonly<{primary: string; pending: string; fallback: string}>;
+  requestFor(binding: WorkspaceBinding, runId: string, timeoutMs: number, source?: string): unknown;
+}>;
+
+export type WorkspaceSource = Readonly<{
+  // Missing IndexedDB keys return undefined. Failures reject or throw.
+  readPrimary(key: string): unknown | Promise<unknown>;
+  // Return the raw localStorage value or null for a missing key.
+  readLocal(key: string): string | null | Promise<string | null>;
+}>;
+
+export type ReadState = "not-read" | "unavailable" | "missing" | "present" | "invalid";
+export type Activity = Readonly<{time: string; title: string; detail: string}>;
+export type StoredRun = Readonly<Record<string, unknown> & {
+  contract_version: 2; run_id: string; experiment: string; revision: string;
+  state: "succeeded" | "failed" | "timeout" | "cancelled"; message: string;
+}>;
+export type DraftIdentity = Readonly<{
+  schema_version: 2; experiment: string; revision: string; manifest_sha256: string;
+  edit: Readonly<{path: string; source: string}> | null;
+}>;
+type HistoricalOrigin = "legacy-source" | "legacy-activities" | "invalid-pending" | "invalid-fallback"
+  | "unrecognized-pending" | "unrecognized-fallback" | "unrecognized-workspace" | "primary-before-recovery"
+  | "previous-fallback" | "unrecognized-history";
+export type HistoricalRecord = Readonly<{origin: HistoricalOrigin; value: unknown}>;
+export type WorkspaceRead = Readonly<{
+  origin: "primary" | "pending" | "fallback" | null;
+  storage: "primary" | "fallback" | "unavailable";
+  reads: Readonly<{
+    primary: ReadState; pending: ReadState; fallback: ReadState;
+    legacySource: ReadState; legacyActivities: ReadState; legacyLocalActivities: ReadState;
+  }>;
+  draft: DraftIdentity | null;
+  activities: readonly Activity[];
+  history: readonly StoredRun[];
+  // Even identity-matched stored results are only display data, never new evidence.
+  historyTrust: "display-only";
+  historical: readonly HistoricalRecord[];
+}>;
+
+type RecordValue = Record<string, unknown>;
+type Draft = DraftIdentity & {activities: unknown[]; history: unknown[]};
+type ReadValue = {state: ReadState; value?: unknown};
+const record = (value: unknown): value is RecordValue =>
+  value !== null && typeof value === "object" && !Array.isArray(value);
+
+// The product selection validates the source against its actual edit scope and
+// byte budget. A stored path never grants permission to edit another file.
+function currentDraft(value: unknown, binding: WorkspaceBinding, selection: WorkspaceSelection): Draft | null {
+  if (!record(value) || value.schema_version !== 2 || value.experiment !== binding.experiment ||
+      value.revision !== binding.revision || value.manifest_sha256 !== binding.manifest_sha256 ||
+      !Array.isArray(value.activities) || !Array.isArray(value.history)) return null;
+  const path = binding.editable_files[0], edit = value.edit;
+  if (path === undefined ? edit !== null : !record(edit) || edit.path !== path || typeof edit.source !== "string") return null;
+  const source = record(edit) ? edit.source as string : undefined;
+  try { selection.requestFor(binding, "workspace-validation", binding.limits.timeout_ms, source); }
+  catch { return null; }
+  return value as Draft;
+}
+
+function activity(value: unknown): value is Activity {
+  return record(value) && typeof value.time === "string" && typeof value.title === "string" && typeof value.detail === "string";
+}
+
+function storedRun(value: unknown, binding: WorkspaceBinding): value is StoredRun {
+  if (!record(value) || value.contract_version !== 2 || typeof value.run_id !== "string" || !value.run_id.trim() ||
+      value.experiment !== binding.experiment || value.revision !== binding.revision ||
+      typeof value.message !== "string" || typeof value.state !== "string" ||
+      !["succeeded", "failed", "timeout", "cancelled"].includes(value.state)) return false;
+  // A request rejected before execution can have an error and no result.
+  // Success needs a matching manifest and a visible result summary. This is
+  // a display sanity check, not validation of the recorded evidence.
+  if (value.result === undefined) return value.state === "failed" && record(value.error);
+  if (value.state === "succeeded") return record(value.result) && value.result.manifest_sha256 === binding.manifest_sha256 &&
+    value.result.reason === "accepted" && Array.isArray(value.result.checks) && value.result.checks.length > 0;
+  return record(value.result) && (value.result.manifest_sha256 === undefined || value.result.manifest_sha256 === binding.manifest_sha256);
+}
+
+function collectActivities(values: unknown[]): Activity[] {
+  const rows: Activity[] = [];
+  for (const value of values) {
+    if (activity(value)) rows.push(value);
+    if (rows.length === 50) break;
+  }
+  return rows;
+}
+
+// Keep bounded samples of both recognized and unrecognized history in one pass.
+function collectHistory(values: unknown[], binding: WorkspaceBinding): {history: StoredRun[]; foreign: unknown[]} {
+  const history: StoredRun[] = [], foreign: unknown[] = [];
+  for (const value of values) {
+    if (storedRun(value, binding)) {
+      if (history.length < 10) history.push(value);
+    } else if (foreign.length < 10) foreign.push(value);
+    if (history.length === 10 && foreign.length === 10) break;
+  }
+  return {history, foreign};
+}
+
+async function primaryValue(source: WorkspaceSource, key: string): Promise<ReadValue> {
+  try {
+    const value = await source.readPrimary(key);
+    return value === undefined ? {state: "missing"} : {state: "present", value};
+  } catch { return {state: "unavailable"}; }
+}
+
+async function localValue(source: WorkspaceSource, key: string): Promise<ReadValue> {
+  try {
+    const raw = await source.readLocal(key);
+    if (raw === null) return {state: "missing"};
+    try { return {state: "present", value: JSON.parse(raw) as unknown}; }
+    catch { return {state: "invalid", value: raw}; }
+  } catch { return {state: "unavailable"}; }
+}
+
+/** Read only keys belonging to the resolved workspace. Pending takes priority,
+ * then primary, then the old unordered fallback. Legacy values are retained
+ * separately for display/export and never become executable requests. */
+export async function readWorkspace(digest: string, selection: WorkspaceSelection, source: WorkspaceSource): Promise<WorkspaceRead> {
+  const binding = selection.resolve(digest);
+  const keys = selection.keysFor(binding);
+  const primary = await primaryValue(source, keys.primary);
+  let legacySource: ReadValue = {state: "not-read"}, legacyActivities: ReadValue = {state: "not-read"};
+  let legacyLocalActivities: ReadValue = {state: "not-read"};
+  if (binding === selection.defaultBinding) {
+    if (primary.state !== "unavailable") {
+      legacySource = await primaryValue(source, "source");
+      legacyActivities = await primaryValue(source, "activities");
+    } else {
+      legacyLocalActivities = await localValue(source, "forgelab.activities");
+    }
+  }
+  const pending = await localValue(source, keys.pending), fallback = await localValue(source, keys.fallback);
+  const historical: HistoricalRecord[] = [];
+  const archive = (origin: HistoricalOrigin, value: unknown) => { historical.push({origin, value}); };
+  if (legacySource.state === "present") archive("legacy-source", legacySource.value);
+  if (legacyActivities.state === "present") archive("legacy-activities", legacyActivities.value);
+  if (legacyLocalActivities.state === "present" || legacyLocalActivities.state === "invalid") archive("legacy-activities", legacyLocalActivities.value);
+  if (pending.state === "invalid") archive("invalid-pending", pending.value);
+  if (fallback.state === "invalid") archive("invalid-fallback", fallback.value);
+
+  const current = currentDraft(primary.value, binding, selection);
+  const recovery = currentDraft(pending.value, binding, selection);
+  const previous = currentDraft(fallback.value, binding, selection);
+  if (pending.state === "present" && !recovery) archive("unrecognized-pending", pending.value);
+  let chosen: Draft | null = null;
+  let origin: WorkspaceRead["origin"] = null;
+  if (recovery) {
+    chosen = recovery; origin = "pending";
+    if (primary.state === "present") archive("primary-before-recovery", primary.value);
+  } else if (current) {
+    chosen = current; origin = "primary";
+  } else if (previous) {
+    chosen = previous; origin = "fallback";
+    if (primary.state === "present") archive("unrecognized-workspace", primary.value);
+  } else if (primary.state === "present") {
+    archive("unrecognized-workspace", primary.value);
+  }
+  if (fallback.state === "present" && origin !== "fallback") archive(previous ? "previous-fallback" : "unrecognized-fallback", fallback.value);
+
+  const {history, foreign} = collectHistory(chosen?.history ?? [], binding);
+  if (foreign.length) archive("unrecognized-history", foreign);
+  const edit = chosen?.edit;
+  const draft: DraftIdentity | null = chosen ? {schema_version: 2, experiment: binding.experiment,
+    revision: binding.revision, manifest_sha256: binding.manifest_sha256,
+    edit: edit ? {path: edit.path, source: edit.source} : null} : null;
+  return {origin, storage: primary.state !== "unavailable" ? "primary" :
+    pending.state !== "unavailable" || fallback.state !== "unavailable" ? "fallback" : "unavailable",
+    reads: {primary: primary.state, pending: pending.state, fallback: fallback.state,
+      legacySource: legacySource.state, legacyActivities: legacyActivities.state, legacyLocalActivities: legacyLocalActivities.state},
+    draft, activities: collectActivities(chosen?.activities ?? []), history,
+    historyTrust: "display-only", historical};
+}

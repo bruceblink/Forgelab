@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ForgeLab · Local research</title>
+</head>
+<body>
+<a href="#content" class="skip" id="skip">Skip to content</a>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#catalog"><span class="mark" aria-hidden="true">FL</span>ForgeLab</a>
+    <nav class="product-nav" aria-label="Product areas">
+      <ul id="navigation">
+        <li><a data-area="home" href="#home" aria-label="Home — Workspace Home">Home</a></li>
+        <li><a data-area="catalog" href="#catalog" aria-label="Experiments — Experiment Catalog">Experiments</a></li>
+        <li><a data-area="workspace" href="#workspace" aria-label="Choose lab — Experiment Workspace">Choose lab</a></li>
+        <li><a data-area="evidence" href="#evidence" aria-label="Run history — Runs &amp; Evidence">Run history</a></li>
+        <li><a data-area="environment" href="#environment" aria-label="Environment &amp; System">Environment</a></li>
+        <li><a data-area="account" href="#account" aria-label="Account &amp; Access">Account</a></li>
+      </ul>
+    </nav>
+    <div class="top-tools">
+      <span class="preview-label">LOCAL WORKSPACE</span>
+      <label class="theme-control" for="theme"><span class="theme-label">Appearance</span>
+        <select id="theme" aria-label="Appearance">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
+      <div class="settings">
+        <button type="button" id="settings-toggle" aria-expanded="false" aria-controls="settings-panel">Settings <span aria-hidden="true">▾</span></button>
+        <div id="settings-panel" class="settings-panel" hidden>
+          <a href="#environment">Environment &amp; System</a>
+          <a href="#account">Account &amp; Access</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="shell">
+  <main id="content" tabindex="-1"></main>
+</div>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

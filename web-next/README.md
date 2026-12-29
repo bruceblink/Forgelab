@@ -1,0 +1,54 @@
+# F2-A 本机复跑
+
+## 范围
+
+本目录是本机受限候选。预览地址固定为 `http://127.0.0.1:4188`，不接入生产。候选从现有 `web/src/runtime/product.mjs` 读取五个实际注册身份，复用现有 Supervisor 和 Runner。只有注册信息允许的文件可以编辑，固定模块只读。
+
+工作区提供 Run 和 Stop。Stop 请求取消后，页面等待 Runner 的真实终态，并显示实际输出和检查结果。草稿与最近一次运行结果只保留在当前标签页内。持久化历史、登录和完整离线功能尚未实现。
+
+## 准备环境
+
+本机复跑使用 Node.js `24.22.3`、pnpm `12.24.0`、Python `3.14.11`、Python Playwright `1.65.2` 和 Chromium `159.0.8154.6`。浏览器测试需要 Chromium 可执行文件的绝对路径。
+
+构建需要一个经过核验的原产品静态目录。可按[仓库原构建流程](../README.md)独立生成 `web/dist`，或使用已核验的参考归档。`FORGELAB_REFERENCE_DIST` 必须是该目录的绝对路径。已有本机参考目录为 `web-next/.cache/reference-18155579624`，该目录不纳入 Git。若本机没有此目录，先准备参考目录，再执行构建。
+
+从仓库根目录进入候选目录。以下示例使用已有本机参考目录。
+
+```sh
+cd web-next
+export FORGELAB_REFERENCE_DIST="$PWD/.cache/reference-18155579624"
+pnpm install --frozen-lockfile
+pnpm test
+pnpm typecheck
+pnpm build
+```
+
+如使用独立构建的 `web/dist`，在 `web-next` 目录中设置：
+
+```sh
+export FORGELAB_REFERENCE_DIST="$(cd ../web/dist && pwd)"
+```
+
+## 预览和浏览器测试
+
+启动本机预览。
+
+```sh
+pnpm preview
+```
+
+浏览器测试直接启动后台无头 Chromium，并在临时本机端口读取 `dist`。在另一个终端进入 `web-next`，将下面的路径替换为本机 Chromium 可执行文件的绝对路径。
+
+可在本机创建独立 Python 环境并安装指定版本的 Playwright。
+
+```sh
+python3 -m venv .cache/browser-venv
+source .cache/browser-venv/bin/activate
+python3 -m pip install playwright==1.65.2
+```
+
+```sh
+python3 -B tests/browser.py --chromium /absolute/path/to/chromium
+```
+
+可用 `--suite layout` 或 `--suite runs` 单独运行布局或运行测试。默认运行两组。测试证据写入本机 `evidence/`，该目录不纳入 Git。
