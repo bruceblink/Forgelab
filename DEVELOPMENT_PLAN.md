@@ -26,7 +26,7 @@ WIP=1 实现切片；并行只允许 F0 只读设计与 A 原有验收。A 未�
 
 首轮并行运行时 Stage 05 触发运行超时。改为串行后，工作区隔离通过 1 项，五实验 Chromium 离线回归通过 6 项，Stage 05 浏览器生命周期通过 3 项。复跑沿用原有超时配置。五实验从同一缓存运行，核验了 21 项离线资源，服务端收到的离线应用资源请求为 0。全量浏览器的 39 项通过记录来自上一轮本机验收，对应同一静态清单摘要。
 
-G0–G5 已通过。负责人已批准简化 G6 冻结方案，以现有核心清单、本机验收和 GitHub 主线保护为准。当前状态见 [G6 冻结回执](#g6-冻结回执)。
+G0–G5 已通过。G6 本机验收和核心清单复核已通过，冻结回执由负责人审核并合入主线后生效。见 [G6 冻结回执](#g6-冻结回执)。
 
 **历史主线核查基线（2026-12-28）：** `f6ec8d344a5a4af0938334ffd7999d0d2e968229`，Git Tree `0054555cd703d637e83fcf0b1ce3cfda8e8f07d4`。第五个独立模块 sample-summary v2 已完成产品主线技术验收，核心清单与范围检查已合并。
 
@@ -161,16 +161,16 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 **G6 第五项独立模块产品候选（技术验收通过）：** [实际产品候选验收](docs/audits/g6-sample-summary-product-candidate-20261226.md)；仅增加 sample-summary v2，原四项身份、固定核心、私有 v1 回放及实际验收条件保持。PR #85 Rebase 合并至准确主线 `68db5915457c3741e5c1b98ad5bda28f3a7c8511`；[CI](https://github.com/bruceblink/forgelab/actions/runs/51930345620) 三项及 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/51930345645) 全部成功。独立下载完整 artifact 17906486115，ZIP SHA-256 `fd33e61548a789fd062db4728f4cd038c1475bf8b4f93ae1c2208ae5a39bca1f`；57 个实际静态文件共 144217878 字节、全部逐文件摘要及闭包一致，inventory SHA-256 `75e5fc4316dd6c1fcbe727b312f12e23da3ad76d9006af965f06bb75b3877db2` 与 PR inventory 原字节相等。G6 剩余核心冻结和 Release 技术门禁继续按顺序推进；未授权部署或发布。
 
-**G6 核心文件清单与变更范围检查（增量已合并，整体冻结待完成）：** [核心与范围约定](docs/core-inventory.md) 固定共享源码、资源、测试与 CI 的 Git 路径、mode、大小和 SHA-256，并限制普通实验、追加证据、研究和说明文档的变更范围。`68103e7a17424e3f7621c1a29f8b671c502a9f27` 已将检查接入 contract-reference；该准确主线的 [CI](https://github.com/bruceblink/forgelab/actions/runs/51941315235) 和 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/51941315264) 四项作业通过，57 文件静态归档复核见 [发布证据预检研究](research/g6-release-preflight/README.md)。仓库内检查本身不能替代服务端保护或独立批准。Release 签名、来源证明、Tag、核心维护与部署授权机制仍待落实；不宣称 CORE_FROZEN。
+**G6 核心文件清单与变更范围检查（历史增量）：** [核心与范围约定](docs/core-inventory.md) 固定共享源码、资源、测试与 CI 的 Git 路径、mode、大小和 SHA-256，并限制普通实验、追加证据、研究和说明文档的变更范围。`68103e7a17424e3f7621c1a29f8b671c502a9f27` 已将检查接入 contract-reference；该准确主线的 [CI](https://github.com/bruceblink/forgelab/actions/runs/51941315235) 和 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/51941315264) 四项作业通过，57 文件静态归档复核见 [发布证据预检研究](research/g6-release-preflight/README.md)。现行核心维护和冻结状态见下方回执。签名、来源证明、Tag 与部署授权由正式发布流程独立验收。
 
 **G6 研究记录。** R2、外部检查点、双人签署及 SQLite 状态转换留作研究。预检对 CI、制品及清单的校验供发布准备参考，运行重跑与制品绑定仍是正式发布的技术问题。见 [签名核心转换研究](research/g6-signed-core-transition/README.md) 和 [发布证据预检](research/g6-release-preflight/README.md)。
 
 #### G6 冻结与维护流程
 
-1. GitHub 对 `main` 强制通过 PR 合并并禁止强推。G6 由负责人核对本机结果与准确候选，按 Rebase Merge 合并。分支规则无需 CI 状态检查或双人审批。
+1. 负责人最终维护代码和合并变更。G6 冻结依据本机验收、现有核心清单以及经负责人合入主线的冻结回执。GitHub 分支规则由负责人自行管理。
 2. 普通 PR 在准备合并的准确提交上运行 `python3 -B scripts/check-core-inventory.py --base <准确的主线基线>`。检查绑定核心文件的路径、模式、大小和 SHA-256，并核对整个 PR 的范围。核心变更、清单漂移和混合变更范围都由检查拒绝。见 [核心清单检查原理](docs/core-inventory.md)。
 3. 核心确需修改时单开维护 PR，记录原因、准确基线、候选 tree、变更路径及旧、新清单摘要。负责人核对实际 Git 差异和批准范围，在可信 checkout 重新生成并核对候选清单，重跑受影响的测试及产品验收。普通检查继续拒绝核心变更，维护 PR 凭专项记录验收。合并后复核实际 tree 和清单，并记录新基线。
-4. 冻结回执绑定准确 Git 提交、核心清单 SHA-256 和静态清单 SHA-256。验收覆盖正常运行、资源缺失和损坏、取消与超时、工作区隔离、离线更新和恢复。静态清单字节一致时，可复用对应的浏览器和离线验收证据。主线保护生效、计划经 PR 合入且合并后的核心清单核对通过后，G6 状态为 CORE_FROZEN。
+4. 冻结回执绑定准确 Git 提交、核心清单 SHA-256 和静态清单 SHA-256。验收覆盖正常运行、资源缺失和损坏、取消与超时、工作区隔离、离线更新和恢复。静态清单字节一致时，可复用对应的浏览器和离线验收证据。本回执由负责人合入主线后，G6 状态为 CORE_FROZEN。
 
 #### G6 冻结回执
 
@@ -180,7 +180,7 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 本轮通过核心清单测试 15 项、环境核验 18 项、离线发布门禁 9 项、Web 单测 85 项及 Chromium 实测 4 项。浏览器覆盖五项实验的注册展示、真实 Guest 的 starter 与参考解答、损坏制品拒绝、取消后重跑。工作区隔离、五实验离线和更新失败恢复的完整证据来自同一静态清单的既有验收。正式发布按第 6 节独立验收。
 
-主线保护待生效。GitHub 仓库规则写入返回 HTTP 403，只读核查确认当时 `main` 尚未受保护。G6 冻结待完成，F0 可继续设计。
+回执复核基线为主线 `ed8546afe45d51df224dfc12dc0e9ded380a153d`，Git Tree `c6eef52b6652b4a7f32bb2f5ab273bc97da16743`。与上面的本机验收基线相比，仅 `DEVELOPMENT_PLAN.md` 和 `README.md` 变化，实测 262 个核心文件的清单摘要一致。负责人已移除 GitHub 分支规则这一冻结条件。本回执经负责人合入 `main` 后，G6 冻结生效。
 
 ## 4. F：产品化前端 VNext（2026-12-26 用户新决策）
 
@@ -208,7 +208,9 @@ G5.4 第三增量：[Stage 05 正式产品注册候选](docs/audits/g5-stage05-r
 
 ## 5. 交付与状态纪律
 
-**现行研发责任（2026-12-10，负责人新决议）。** 项目负责人明确：“dot目前只是协同开发，解除这个阻塞”。当前主线开发会话负责组织 ForgeLab 的实施、测试、验收、代码审查和合并；dot 为协同开发者，不再是唯一运行时代码写入者。此决议替代历史独占研发安排，解除等待 dot 接收回执、私有任务状态或工作树移交的阻塞，详见 [Issue #46 负责人决议](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7576813114)。不要求 dot 停止全部协同活动，也不宣称已核实其不可见私有状态。
+**现行研发责任。** 负责人负责最终维护与合并，协作者可提交单主题变更和本机验收证据。
+
+**历史协同约定（2026-12-10）。** 项目负责人明确：“dot目前只是协同开发，解除这个阻塞”。当时由主线开发会话负责组织 ForgeLab 的实施、测试、验收、代码审查和合并；dot 为协同开发者，不再是唯一运行时代码写入者。此决议替代历史独占研发安排，解除等待 dot 接收回执、私有任务状态或工作树移交的阻塞，详见 [Issue #46 负责人决议](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7576813114)。不要求 dot 停止全部协同活动，也不宣称已核实其不可见私有状态。
 
 **PR #75 最终核查（2026-12-14）：** Rebase 合并至 516a2d9d3279f794b619b6b12f6841ae6ff2ca35 / Tree 1b0701198e871ffe2514aca2ed76c4343240e7cf；[CI](https://github.com/bruceblink/forgelab/actions/runs/49224007069) 及 [Browser Runtime](https://github.com/bruceblink/forgelab/actions/runs/49224007082) 四项通过，四候选 12 个身份摘要、五份 notice 摘要一致，完整离线及工作区验收通过，静态归档 16722349493。G6 仍为 PARTIAL，不宣告 CORE_FROZEN。
 
@@ -224,7 +226,7 @@ WIP=1 约束唯一活动主线实施主题及集成 PR，不限制已协调的�
 
 负责人以本机测试和变更范围检查验收 G6 与日常维护。正式发布继续遵循 Release 规范。
 
-Designed、Implemented、Verified（范围/证据）、Merged、Released 分开记录。以单主题 PR 提交，记录实际验收，通过 Rebase Merge 合并。有权限时清理已合并的源分支。发布与部署分别授权，非发布 PR 沿用 [CF-Pages-Skip]。既有工作流的触发范围见 [CI 策略](docs/ci-policy.md)。
+Designed、Implemented、Verified（范围/证据）、Merged、Released 分开记录。以单主题 PR 提交，记录实际验收，交由负责人最终合并。有权限时清理已合并的源分支。发布与部署分别授权，非发布 PR 沿用 [CF-Pages-Skip]。既有工作流的触发范围见 [CI 策略](docs/ci-policy.md)。
 
 冻结状态以 G6 回执为准。G6 通过后推进 F1–F4，F 完成后进入 B。后续计划更新记录实际进度、阻塞与实验顺序。
 
