@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import struct
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -42,6 +43,25 @@ class EvidenceTests(unittest.TestCase):
             archive.writestr("web/dist/index.html", data)
         return dict(id=300, size_in_bytes=path.stat().st_size,
                     digest="sha256:" + hashlib.sha256(path.read_bytes()).hexdigest())
+
+    @staticmethod
+    def metadata(path):
+        return dict(id=300, size_in_bytes=path.stat().st_size,
+                    digest="sha256:" + hashlib.sha256(path.read_bytes()).hexdigest())
+
+    @staticmethod
+    def many_empty_files(path, count, file_count=None):
+        names = [f"empty-{index:04d}" for index in range(count)]
+        rows = [dict(path=name, size=0, sha256=hashlib.sha256(b"").hexdigest())
+                for name in names]
+        inventory = dict(format=3, build_mode="reference", files=rows,
+                         file_count=count if file_count is None else file_count,
+                         total_bytes=0)
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("static-site-inventory.json", json.dumps(inventory))
+            for name in names:
+                archive.writestr("web/dist/" + name, b"")
+        return EvidenceTests.metadata(path)
 
     def test_exact(self):
         run, jobs = workflow_receipt()
@@ -223,6 +243,106 @@ class EvidenceTests(unittest.TestCase):
             self.assertTrue(all(file.closed for file in created))
             self.assertEqual(len(opened), 3)
             self.assertTrue(all(file.closed for file in opened))
+
+    def test_archive_exact_file_budget_and_zero_byte_flood(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "site.zip"
+            accepted = self.many_empty_files(path, p.MAX_INVENTORY_FILES)
+            self.assertEqual(p.archive_evidence(path, accepted)["files"], p.MAX_INVENTORY_FILES)
+            rejected = self.many_empty_files(path, p.MAX_INVENTORY_FILES + 1)
+            with patch.object(p.zipfile, "ZipFile", side_effect=AssertionError("too late")):
+                with self.assertRaisesRegex(ValueError, "ZIP member count limit"):
+                    p.archive_evidence(path, rejected)
+
+    def test_archive_forged_small_eocd_count_cannot_bypass_scan(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "site.zip"
+            self.many_empty_files(path, p.MAX_INVENTORY_FILES + 1)
+            contents = bytearray(path.read_bytes())
+            eocd = contents.rfind(b"PK\x05\x06")
+            self.assertGreaterEqual(eocd, 0)
+            struct.pack_into("<HH", contents, eocd + 8, 2, 2)
+            path.write_bytes(contents)
+            with patch.object(p.zipfile, "ZipFile", side_effect=AssertionError("too late")):
+                with self.assertRaisesRegex(ValueError, "ZIP member count limit"):
+                    p.archive_evidence(path, self.metadata(path))
+
+    def test_archive_eocd_count_mismatch_below_budget_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "site.zip"
+            self.many_empty_files(path, 2)
+            contents = bytearray(path.read_bytes())
+            eocd = contents.rfind(b"PK\x05\x06")
+            self.assertGreaterEqual(eocd, 0)
+            struct.pack_into("<HH", contents, eocd + 8, 2, 2)
+            path.write_bytes(contents)
+            with self.assertRaisesRegex(ValueError, "ZIP member count mismatch"):
+                p.archive_evidence(path, self.metadata(path))
+
+    def test_archive_path_length_boundary_in_utf8_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "site.zip"
+            for excess in (False, True):
+                name = "é" * (p.MAX_RELATIVE_PATH_BYTES // 2) + ("a" if excess else "")
+                row = dict(path=name, size=0, sha256=hashlib.sha256(b"").hexdigest())
+                inventory = dict(format=3, build_mode="reference", files=[row],
+                                 file_count=1, total_bytes=0)
+                with zipfile.ZipFile(path, "w") as archive:
+                    archive.writestr("static-site-inventory.json", json.dumps(inventory))
+                    archive.writestr("web/dist/" + name, b"")
+                if excess:
+                    with self.assertRaisesRegex(ValueError, "ZIP path length limit"):
+                        p.archive_evidence(path, self.metadata(path))
+                else:
+                    self.assertEqual(p.archive_evidence(path, self.metadata(path))["files"], 1)
+
+    def test_archive_zip64_directory_within_budget(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "zip64.zip"
+            # Force real ZIP64 structures at small size without a huge fixture.
+            with patch.object(zipfile, "ZIP64_LIMIT", 0):
+                artifact = self.make_zip(path)
+            with path.open("rb") as source:
+                end = zipfile._EndRecData(source)
+            self.assertEqual(end[zipfile._ECD_SIGNATURE], zipfile.stringEndArchive64)
+            self.assertEqual(p.archive_evidence(path, artifact)["files"], 1)
+            path.write_bytes(b"prepended-data" + path.read_bytes())
+            self.assertEqual(p.archive_evidence(path, self.metadata(path))["files"], 1)
+
+    def test_inventory_count_types_limits_and_actual_mismatch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "site.zip"
+            for count in (True, 0, 2, p.MAX_INVENTORY_FILES + 1):
+                with self.subTest(file_count=count):
+                    artifact = self.many_empty_files(path, 1, file_count=count)
+                    with self.assertRaisesRegex(ValueError, "inventory count limit or mismatch"):
+                        p.archive_evidence(path, artifact)
+
+    def test_inventory_byte_and_directory_byte_budget(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "site.zip"
+            artifact = self.make_zip(path)
+            with path.open("rb") as source:
+                end = zipfile._EndRecData(source)
+            directory_size = end[zipfile._ECD_SIZE]
+            with patch.object(p, "MAX_CENTRAL_DIRECTORY", directory_size):
+                self.assertEqual(p.archive_evidence(path, artifact)["files"], 1)
+            with patch.object(p, "MAX_CENTRAL_DIRECTORY", directory_size - 1):
+                with patch.object(p.zipfile, "ZipFile", side_effect=AssertionError("too late")):
+                    with self.assertRaisesRegex(ValueError, "ZIP central directory limit"):
+                        p.archive_evidence(path, artifact)
+            with zipfile.ZipFile(path) as archive:
+                inventory = archive.read("static-site-inventory.json")
+                payload = archive.read("web/dist/index.html")
+            inventory += b" " * (p.MAX_INVENTORY_BYTES - len(inventory))
+            with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("static-site-inventory.json", inventory)
+                archive.writestr("web/dist/index.html", payload)
+            self.assertEqual(p.archive_evidence(path, self.metadata(path))["files"], 1)
+            with zipfile.ZipFile(path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+                archive.writestr("static-site-inventory.json", b" " * (p.MAX_INVENTORY_BYTES + 1))
+            with self.assertRaisesRegex(ValueError, "inventory byte limit"):
+                p.archive_evidence(path, self.metadata(path))
 
 
 if __name__ == "__main__":

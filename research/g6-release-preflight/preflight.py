@@ -8,6 +8,7 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import struct
 import subprocess
 import sys
 import tempfile
@@ -76,6 +77,14 @@ SHA = re.compile(r"[0-9a-f]{40}")
 MAX_MEMBER = 25 * 1024 * 1024
 MAX_TOTAL = 512 * 1024 * 1024
 MAX_ARCHIVE = MAX_TOTAL + 64 * 1024 * 1024
+# Historical verified static inventories contain 57 files. These limits leave
+# substantial headroom while bounding metadata retained by the ZIP/JSON readers.
+MAX_INVENTORY_FILES = 1024
+MAX_ZIP_MEMBERS = MAX_INVENTORY_FILES + 1
+MAX_RELATIVE_PATH_BYTES = 1024
+MAX_ZIP_PATH_BYTES = MAX_RELATIVE_PATH_BYTES + len(b"web/dist/")
+MAX_CENTRAL_DIRECTORY = 2 * 1024 * 1024
+MAX_INVENTORY_BYTES = 1024 * 1024
 
 
 def require(ok, detail):
@@ -162,17 +171,73 @@ def artifact_identity(sha, run_id, artifact):
     return value[7:]
 
 
+def _central_directory_budget(snapshot):
+    """Bound actual ZIP metadata before ZipFile allocates its ZipInfo list.
+
+    CPython's bounded EOCD reader handles classic and ZIP64 directory locations;
+    scan the actual directory as its entry counts may be forged. This does not
+    promise a CPU time or wall-clock bound.
+    """
+    end = zipfile._EndRecData(snapshot)
+    if end is None:
+        raise zipfile.BadZipFile("missing ZIP end record")
+    require(end[zipfile._ECD_DISK_NUMBER] == 0 and end[zipfile._ECD_DISK_START] == 0,
+            "multi-disk ZIP unsupported")
+    declared = end[zipfile._ECD_ENTRIES_TOTAL]
+    require(declared == end[zipfile._ECD_ENTRIES_THIS_DISK] and
+            declared <= MAX_ZIP_MEMBERS, "ZIP member count limit")
+    length = end[zipfile._ECD_SIZE]
+    require(0 <= length <= MAX_CENTRAL_DIRECTORY, "ZIP central directory limit")
+    start = end[zipfile._ECD_LOCATION] - length
+    require(start >= 0, "invalid ZIP central directory offset")
+    snapshot.seek(start)
+    scanned = 0
+    count = 0
+    while scanned < length:
+        header = snapshot.read(zipfile.sizeCentralDir)
+        if len(header) != zipfile.sizeCentralDir:
+            raise zipfile.BadZipFile("truncated ZIP central directory")
+        record = struct.unpack(zipfile.structCentralDir, header)
+        if record[zipfile._CD_SIGNATURE] != zipfile.stringCentralDir:
+            raise zipfile.BadZipFile("invalid ZIP central directory entry")
+        name_length = record[zipfile._CD_FILENAME_LENGTH]
+        extra_length = record[zipfile._CD_EXTRA_FIELD_LENGTH]
+        comment_length = record[zipfile._CD_COMMENT_LENGTH]
+        require(0 < name_length <= MAX_ZIP_PATH_BYTES, "ZIP path length limit")
+        size = zipfile.sizeCentralDir + name_length + extra_length + comment_length
+        require(scanned + size <= length, "truncated ZIP central directory entry")
+        name = snapshot.read(name_length)
+        require(len(name) == name_length and b"\0" not in name, "invalid ZIP path")
+        snapshot.seek(extra_length + comment_length, os.SEEK_CUR)
+        count += 1
+        require(count <= MAX_ZIP_MEMBERS, "ZIP member count limit")
+        scanned += size
+    require(scanned == length and count == declared, "ZIP member count mismatch")
+
+
 def _archive_contents(snapshot, artifact):
+    _central_directory_budget(snapshot)
     with zipfile.ZipFile(snapshot) as archive:
         members = {i.filename: i for i in archive.infolist()}
         require(len(members) == len(archive.infolist()), "duplicate ZIP member")
+        require(all(len(name.encode("utf-8")) <= MAX_ZIP_PATH_BYTES for name in members),
+                "ZIP path length limit")
         require(all(not i.is_dir() and stat.S_IFMT(i.external_attr >> 16) in (0, stat.S_IFREG)
                     and i.file_size <= MAX_MEMBER for i in members.values()), "invalid ZIP member")
         require(sum(i.file_size for i in members.values()) <= MAX_TOTAL, "ZIP expansion limit")
         require("static-site-inventory.json" in members, "missing inventory")
+        require(members["static-site-inventory.json"].file_size <= MAX_INVENTORY_BYTES,
+                "inventory byte limit")
         raw = archive.read("static-site-inventory.json")
         inv = load_json(raw)
         require(inv["format"] == 3 and inv["build_mode"] == "reference", "not reference inventory")
+        require(type(inv["files"]) is list and type(inv["file_count"]) is int and
+                0 < inv["file_count"] <= MAX_INVENTORY_FILES and
+                len(inv["files"]) == inv["file_count"], "inventory count limit or mismatch")
+        for row in inv["files"]:
+            require(type(row) is dict and type(row.get("path")) is str and
+                    len(row["path"].encode("utf-8")) <= MAX_RELATIVE_PATH_BYTES,
+                    "inventory path length limit")
         rows = unique_rows(inv["files"], "inventory path", "path")
         require(len(rows) == inv["file_count"] and len(rows) > 0, "inventory count mismatch")
         require(set(members) == {"web/dist/" + name for name in rows} | {"static-site-inventory.json"},
