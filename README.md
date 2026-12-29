@@ -6,7 +6,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 
 ## Runner v2 架构
 
-下图为一次性平台闭环的目标设计；G4 Runner v2 已完成技术验收，G5 已完成技术退出，G6 与实际生产迁移尚未完成。可信构建阶段与用户执行阶段严格隔离。Cloudflare Pages 只负责静态资源交付，Keystone Phoenix 只负责身份与权益；用户程序始终在浏览器内的 Unkernel Guest 执行。
+下图为一次性平台闭环的目标设计；G4 Runner v2 已完成技术验收，G5 已完成技术退出，G6 状态以冻结回执为准。可信构建阶段与用户执行阶段严格隔离。Cloudflare Pages 只负责静态资源交付，Keystone Phoenix 只负责身份与权益；用户程序始终在浏览器内的 Unkernel Guest 执行。
 
 ![ForgeLab Runner v2 目标架构：固定源码与冻结工具链经 Module Builder 生成制品；浏览器通过 Host、Worker 和 Unkernel Guest 执行完整 Go Module，验证结果并保存本地历史。](docs/diagrams/runner-v2-target.png)
 
@@ -14,7 +14,7 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 
 ## 开发验收进度
 
-截至 2026-12-28 本次更新的主线基线（`f6ec8d344a5a4af0938334ffd7999d0d2e968229`，Tree `0054555cd703d637e83fcf0b1ce3cfda8e8f07d4`），G0–G5 已验收，G6 进行中。以下状态为阶段验收事实，不是完成百分比。以 [唯一开发计划](DEVELOPMENT_PLAN.md) 和正式退出回执为准；旧进度图保留为历史资料，不再作为现行进度展示。
+G0–G5 已验收。G6 的冻结基线与验收证据见 [开发计划](DEVELOPMENT_PLAN.md#g6-冻结回执)。旧进度图作为历史资料留存。
 
 - [x] **G0 — 基础环境冻结与责任交接。** 环境锁和 CI 通过，负责人确认 dot 接手；[Issue #41](https://github.com/bruceblink/forgelab/issues/41) 已关闭。
 - [x] **G1 — 统一数据契约。** Manifest、Registry、制品、编译图和结构化结果校验组件完成独立验收；[PR #42](https://github.com/bruceblink/forgelab/pull/42) 已合并，[验收决议](https://github.com/bruceblink/forgelab/pull/42#issuecomment-7539985993) 已记录。
@@ -22,15 +22,15 @@ Unkernel 是唯一的实验执行引擎。ForgeLab 只发布静态 Web 资源，
 - [x] **G3 — 通用 Module Builder。** [构建图阶段](docs/audits/g3-module-graph-20261209.md) 与 [完整制品阶段](docs/audits/g3-module-bundle-20261209.md) 已验收；四个固定输入实际 Bundle、Manifest、私有候选 Registry 均通过 G1 校验，35 个编译单元、11 个 AArch64 目标通过参考编译与链接；19 项构建图、13 项制品回归、独立冷缓存 24 对输出均通过。[PR #44](https://github.com/bruceblink/forgelab/pull/44) 已 Rebase 合并，主线复验通过。
 - [x] **G4 — 统一 Runner v2。** [G4 退出验收](docs/audits/g4-exit-acceptance-20261211.md)、[PR #54](https://github.com/bruceblink/forgelab/pull/54#issuecomment-7625502081) 和 [Issue #46](https://github.com/bruceblink/forgelab/issues/46#issuecomment-7625513822) 已完成，技术退出 PASS。
 - [x] **G5 — 真实 Guest 验收。** errgroup、独立固定多包、Stage 01 与 Stage 05 四个正式开发主线实验均通过；[PR #66 准确主线退出回执](https://github.com/bruceblink/forgelab/pull/66#issuecomment-7668655191) 确认正向 33/33、负向 17/17、原 Guest 19/19、Stage 05 Guest 5/5、四实验真实离线及生命周期矩阵通过。G5 技术退出 PASS。
-- [ ] **G6 — 平台核心冻结。** 简化方案采用本机验收、现有核心清单和 GitHub 主线保护。开发基线已在本机验收，主线保护待生效。见 [G6 冻结回执](DEVELOPMENT_PLAN.md#g6-冻结回执)。
+- [x] **G6 — 平台核心冻结。** 本机验收和核心清单复核已通过，冻结以负责人将回执合入主线为准。见 [G6 冻结回执](DEVELOPMENT_PLAN.md#g6-冻结回执)。
 
 G3 验收主线：[`2e9a235c6e629bb31d021bb9c9f2002079996562`](https://github.com/bruceblink/forgelab/commit/2e9a235c6e629bb31d021bb9c9f2002079996562)；[主线 CI](https://github.com/bruceblink/forgelab/actions/runs/48459771941) 与 [Browser Runtime CI](https://github.com/bruceblink/forgelab/actions/runs/48459771961) 已通过。G3 [最终验收决议](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7573255604) 与 [冷缓存复验](https://github.com/bruceblink/forgelab/pull/44#issuecomment-7553673465) 可独立复核。
 
 ## 冻结边界
 
-基础环境状态为 ENVIRONMENT_PINNED；平台核心 CORE_FROZEN 尚未完成。版本及资源预算以 [环境锁](runner/platform-environment.lock.json) 和 [冻结说明](docs/platform-environment.md) 为准。按 G6 → 前端 VNext → 实验扩展的顺序推进；VNext 的 F0 设计可独立进行，F1–F4 等待 G6 技术核心验收。
+基础环境状态为 ENVIRONMENT_PINNED。平台核心冻结身份以 G6 回执为准。版本及资源预算见 [环境锁](runner/platform-environment.lock.json) 和 [冻结说明](docs/platform-environment.md)。开发按 G6 → 前端 VNext → 实验扩展的顺序推进。
 
-当前正式开发主线采用统一 Runner v2 Web 入口、固定 Module Bundle 与唯一 Worker；实际产品、离线及 Guest 验收已按 G4/G5 各阶段记录，G5 已退出，G6 尚未完成。按 2026-12-10 负责人决议，当前主线开发会话组织实施、测试、验收、审查及合并，dot 为协同开发者；保留唯一 Runner、WIP=1 集成主题及冲突协调。详见 [现行研发责任](DEVELOPMENT_PLAN.md#5-交付与状态纪律)。SQLite 和 TCP/QUIC 研究原型及历史证据保留，未经注册与验收的原型不视为正式实验；离线、实际权限及技术门禁继续有效；开源许可与对应源码分发法律风险按负责人决议记录。
+当前正式开发主线采用统一 Runner v2 Web 入口、固定 Module Bundle 与唯一 Worker；实际产品、离线及 Guest 验收已按 G4/G5 各阶段记录。由仓库负责人最终维护与合并，协作者提交单主题变更和本机验收证据。详见 [现行研发责任](DEVELOPMENT_PLAN.md#5-交付与状态纪律)。SQLite 和 TCP/QUIC 研究原型及历史证据保留，未经注册与验收的原型不视为正式实验；离线、实际权限及技术门禁继续有效；开源许可与对应源码分发法律风险按负责人决议记录。
 
 ## 产品前端 VNext
 
@@ -65,7 +65,7 @@ corepack pnpm@12.24.0 run dev
 
 ## 贡献流程
 
-从最新 `main` 创建独立分支。用 `python3 -B scripts/check-core-inventory.py --base <准确的主线基线>` 检查普通 PR 的核心字节和变更范围。本机验收和负责人核对通过后，通过 PR 使用 Rebase and Merge 合并。核心维护、主线保护及冻结状态见 [G6 冻结与维护流程](DEVELOPMENT_PLAN.md#g6-冻结与维护流程)。
+从最新 `main` 创建独立分支。用 `python3 -B scripts/check-core-inventory.py --base <准确的主线基线>` 检查普通 PR 的核心字节和变更范围。完成本机验收后，提交 PR 供负责人最终审核与合并。核心维护及冻结状态见 [G6 冻结与维护流程](DEVELOPMENT_PLAN.md#g6-冻结与维护流程)。
 
 统一 Go 工具链固定 `1.27.4`，语言级别来自各固定 module 的 go.mod。上面的命令对应现行 Runner v2 本地参考构建。正式发布按准确提交验收测试及制品，保留签名、来源证明和部署授权。工作流触发与正式发布详见 [CI 策略](docs/ci-policy.md) 和 [Release 规范](docs/release.md)。
 
@@ -75,7 +75,7 @@ corepack pnpm@12.24.0 run dev
 - [Release 规范](docs/release.md)：版本准备、准确主线 CI、Tag、静态制品、签名、GitHub Release 和部署证据的唯一发布治理入口。
 - [部署手册](docs/cloudflare.md)：本地参考构建、Pages 配置核查、预览/生产验收及回滚。
 
-本基线无 ForgeLab 正式 Tag 或 GitHub Release；尚未选定首个版本号。G6 未退出，不创建正式 Tag、不上传发布制品、不切换生产。ForgeLab 交付静态 Web 资源，当前无 OCI 容器镜像；若未来明确授权新增镜像，按 Release 规范另行验证 digest、签名和实际运行。
+本基线无 ForgeLab 正式 Tag 或 GitHub Release；尚未选定首个版本号。首个版本的 Tag、制品核验及部署授权按 Release 规范分别办理。ForgeLab 交付静态 Web 资源，当前无 OCI 容器镜像；若未来明确授权新增镜像，按 Release 规范另行验证 digest、签名和实际运行。
 
 ## 开源许可证
 
