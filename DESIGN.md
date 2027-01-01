@@ -21,7 +21,7 @@ SaaS 风格描述的是产品完成度、现代信息架构、可信交互和视
 - Host Supervisor / Result Validator：统一请求、终态 latch、取消/deadline、证据集合与结果重算、Worker terminate。只接受固定身份，不从输入拼接命令。
 - Dedicated Web Worker / Unkernel Guest：一次运行一次隔离；验证同源资源、只读输入与私有临时工作区。完整 module 的自有 package 在 Guest 编译、链接和测试，固定标准库/外部 archive 可预制。正常终态先 Guest stop，再 Worker terminate；强制结束不能冒充 OS 资源回收证明。
 - Trusted Module Builder：在可信构建阶段联网核验固定来源、依赖、许可证、Go 工具链；生成 inventory、DAG、配方、Manifest、制品、registry。用户运行不联网下载依赖、不调用宿主命令、不挂载主机目录。
-- 本地数据：目标是用 IndexedDB 隔离保存草稿、历史与进度。缓存按发行身份隔离，不能保存令牌。当前候选的内存状态不能作为持久化证据。
+- 本地数据：候选使用独立的 IndexedDB 数据库 `forgelab-web-next-drafts` 保存授权文件的草稿。运行历史与进度尚未接入持久化。缓存按发行身份隔离，不能保存令牌。当前候选的内存状态不能作为持久化证据。
 - 身份与权益由[认证服务](docs/auth.md)核验；Cloudflare Pages 仅静态托管。界面隐藏入口不能代替服务端授权。
 
 Local-first、Unkernel-only、Go 1.27.4、linux/arm64、单 vCPU、CGO_ENABLED=0；固定预算以契约为准。禁止旧固定二进制、单文件或兼容执行分支作为目标实现。诊断/原生参考不属于用户后端，不可作为 v2 成功判定。WebAssembly/Worker 隔离不等于已认证多租户沙箱，客户端证据不是服务端可信证明。tmpfs 内恢复不等于物理持久性。公开分发前核验实际 release 的许可及对应源码、真实 Access/鉴权、静态资源和缓存；不绕过既有门禁。
