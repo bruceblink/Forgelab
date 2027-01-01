@@ -64,7 +64,47 @@ try {
   }, catalog.registry);
   assert.deepEqual(result, ["missing",false,"primary",1,"display-only",
     ["invalid-pending","unrecognized-history"],"unavailable",0,true,"{"]);
-  console.log("Chromium",browser.version(),"read-only history and version isolation passed");
+  const outcomes = await page.evaluate(async entries => {
+    const {createWorkspaceSelection} = await import("/web/src/runtime/workspace-selection.mjs");
+    const {saveTerminal} = await import("/storage.js");
+    const selection = createWorkspaceSelection(entries);
+    const b = selection.defaultBinding;
+    const event = {contract_version:2, run_id:"candidate", experiment:b.experiment,
+      revision:b.revision, state:"cancelled", message:"Stopped"};
+    const snapshot = {digest:b.manifest_sha256, runId:event.run_id, state:event.state,
+      cancelRequested:true, event};
+    const write = change => saveTerminal(selection, {...snapshot,...change});
+    const race = await Promise.all([write({}),write({})]);
+    const conflicting = await Promise.allSettled([
+      write({event:{...event,message:"other"}}),
+      write({runId:"wrong"}),
+      write({state:"unavailable",event:undefined}),
+      write({event:{...event,revision:"foreign"}}),
+      write({state:"running",event:{...event,state:"running"}}),
+    ]);
+    return [race.sort(), conflicting.map(r => r.status), await write({})];
+  },catalog.registry);
+  assert.deepEqual(outcomes,[["duplicate","saved"],Array(5).fill("rejected"),"duplicate"]);
+  await page.reload();
+  const rows = await page.evaluate(async () => {
+    const db = await new Promise((resolve,reject) => {
+      const req = indexedDB.open("forgelab-web-next-runs",1);
+      req.onerror = () => reject(req.error);
+      req.onsuccess = () => resolve(req.result);
+    });
+    try {
+      return await new Promise((resolve,reject) => {
+        const req = db.transaction("terminals").objectStore("terminals").getAll();
+        req.onsuccess = () => resolve(req.result.map(value => JSON.parse(value)));
+        req.onerror = () => reject(req.error);
+      });
+    } finally { db.close(); }
+  });
+  assert.equal(rows.length,1);
+  assert.equal(rows[0].event.run_id,"candidate");
+  assert.equal(rows[0].event.state,"cancelled");
+  assert.equal(rows[0].event.message,"Stopped");
+  console.log("Chromium",browser.version(),"read-only history and version isolation, atomic terminal replay passed");
 } finally {
   await browser.close();
 }
