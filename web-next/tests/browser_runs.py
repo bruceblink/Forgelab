@@ -220,6 +220,32 @@ def run_identity(page, base_url, binding, dist, expected, require):
     return [summary(e) for e in events]
 
 
+def raw_terminal(event):
+    # terminal() adds Playwright observations outside the Runner contract.
+    return {key: value for key, value in event.items() if key != "_worker"}
+
+
+def save_evidence(page, event, require):
+    button = page.locator("#save-run")
+    status = page.locator("#run-storage")
+    button.click()
+    expect(status).to_have_text("Saved in this browser.")
+    button.click()
+    expect(status).to_have_text("Already saved in this browser.")
+    saved = page.evaluate("""id => new Promise((resolve, reject) => {
+      const open = indexedDB.open("forgelab-web-next-runs");
+      open.onerror = () => reject(open.error);
+      open.onsuccess = () => {
+        const db = open.result;
+        const get = db.transaction("terminals").objectStore("terminals").get(id);
+        get.onsuccess = () => resolve(JSON.parse(get.result).event);
+        get.onerror = () => reject(get.error);
+        db.close();
+      };
+    })""", event["run_id"])
+    require(saved == raw_terminal(event), "Saved event differs from the actual Worker result")
+
+
 def lifecycle(page, base_url, binding, dist, expected, require):
     _, _, artifact, base = identity(binding, dist, expected, require)
     url = "**/runner-v2/" + binding["manifest_sha256"] + "/manifest.json"
@@ -272,9 +298,22 @@ def lifecycle(page, base_url, binding, dist, expected, require):
             "shortcut":True,"hash":True}, "Busy navigation and action rejection")
     require(cancelled["result"]["error_code"] == "ABORTED" and
             cancelled["result"]["cleanup"]["worker_terminate"] == "called", "Cancellation cleanup")
+    page.evaluate("""() => {
+      const open = indexedDB.open;
+      indexedDB.open = function(name, ...args) {
+        if (name !== "forgelab-web-next-runs") return open.call(this, name, ...args);
+        delete indexedDB.open;
+        throw new DOMException("Synthetic storage denial", "SecurityError");
+      };
+    }""")
+    page.locator("#save-run").click()
+    expect(page.locator("#run-storage")).to_contain_text("Run not saved")
+    require(json.loads(page.locator("#result").text_content()) == raw_terminal(cancelled), "Storage changed terminal")
+    save_evidence(page, cancelled, require)
     start(page)
     rerun = terminal(page, "succeeded", require)
     check_event(rerun, binding, artifact, base, base, require)
+    save_evidence(page, rerun, require)
     return [summary(e) for e in (expired, cancelled, rerun)]
 
 
