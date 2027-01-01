@@ -1,3 +1,4 @@
+import {saveTerminal} from "./storage.ts";
 import {draftStorage} from "./drafts.ts";
 import {catalog, workspaces, supervisor} from "../../web/src/runtime/product.mjs";
 import {validateEventShape} from "../../runner/contract/validation.mjs";
@@ -60,6 +61,9 @@ class WorkspaceView {
   private controls():void {
     const editable = this.digest ? workspaces.resolve(this.digest).editable_files.length > 0 : false;
     const ready = Boolean(this.digest && (!editable || this.store.get(this.digest).source !== undefined));
+    const saveRun = this.get<HTMLButtonElement>("#save-run");
+    const terminal = this.digest ? this.store.get(this.digest).terminal : undefined;
+    if (saveRun) saveRun.disabled = this.isBusy() || !terminal?.event || Boolean(terminal.issue);
     for (const selector of ["#save-draft", "#run", "#stop", "#source", "#solution", "#starter", "#reset", "#timeout", "#workspace-select"]) {
       const item = this.get<HTMLButtonElement|HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>(selector);
       if (!item) continue;
@@ -229,6 +233,25 @@ class WorkspaceView {
     }
   }
 
+  private async saveRun():Promise<void> {
+    if (this.isBusy() || !this.digest) return;
+    const terminal = this.store.get(this.digest).terminal;
+    const status = this.get<HTMLElement>("#run-storage");
+    if (!status || !terminal?.event || terminal.issue) return;
+    this.saving = true;
+    this.controls();
+    status.textContent = "Saving run…";
+    try {
+      const outcome = await saveTerminal(workspaces, terminal);
+      status.textContent = outcome === "saved" ? "Saved in this browser." : "Already saved in this browser.";
+    } catch {
+      status.textContent = "Run not saved. The result is still visible. Check browser storage and retry.";
+    } finally {
+      this.saving = false;
+      this.controls();
+    }
+  }
+
   private async run():Promise<void> {
     if (!this.digest || this.isBusy() || this.loading) return;
     const target = this.digest;
@@ -242,6 +265,7 @@ class WorkspaceView {
       editor?.focus();
       return;
     }
+    this.get<HTMLElement>("#run-storage")!.textContent = "";
     this.running = true;
     this.controls();
     this.message("Run requested. Stop waits for the Runner's terminal result.");
@@ -288,6 +312,9 @@ class WorkspaceView {
           <p id="phase" role="status" aria-live="polite">Ready to run</p><p id="run-summary" class="muted"></p>
           <p id="evidence-context" class="muted"></p></div>
           <h3>Process output</h3><pre id="output" tabindex="0" aria-label="Process output"></pre>
+          <p id="save-run-help" class="muted">Includes process output. Check for private data before saving locally.</p>
+          <button class="btn" id="save-run" type="button" aria-describedby="save-run-help" disabled>Save run evidence</button>
+          <p id="run-storage" role="status"></p>
           <h3>Acceptance checks</h3><ul id="checks" aria-label="Acceptance checks"></ul>
           <details><summary>Diagnostics</summary><dl id="diagnostics"></dl></details>
           <details><summary>Raw terminal event</summary><pre id="result" tabindex="0" aria-label="Raw terminal event"></pre></details>
@@ -320,6 +347,7 @@ class WorkspaceView {
     timeout.max = String(binding.limits.timeout_ms);
     timeout.value = String(this.timeouts.get(row.digest) ?? Math.min(60000, binding.limits.timeout_ms));
     timeout.onchange = () => { if (this.digest && timeout.validity.valid) this.timeouts.set(this.digest, timeout.valueAsNumber); };
+    this.get<HTMLButtonElement>("#save-run")!.onclick = () => void this.saveRun();
     this.get<HTMLButtonElement>("#run")!.onclick = () => void this.run();
     this.get<HTMLButtonElement>("#stop")!.onclick = () => { if (this.adapter.cancel()) this.message("Stop requested. Waiting for cleanup and terminal evidence."); this.controls(); };
     this.mountEditor(row, editable);
