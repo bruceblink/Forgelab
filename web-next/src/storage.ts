@@ -184,3 +184,45 @@ export async function readWorkspace(digest: string, selection: WorkspaceSelectio
     draft, activities: collectActivities(chosen?.activities ?? []), history,
     historyTrust: "display-only", historical};
 }
+
+// Open the original product only at its known schema. An absent database
+// would be created by open(), so abort that upgrade before it can commit.
+function readOriginalKey(key: string): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("forgelab", 1);
+    let missing = false, blocked = false;
+    open.onupgradeneeded = event => {
+      missing = event.oldVersion === 0;
+      open.transaction!.abort();
+    };
+    open.onerror = () => {
+      if (missing && open.error?.name === "AbortError") resolve(undefined);
+      else reject(open.error);
+    };
+    open.onblocked = () => {
+      blocked = true;
+      reject(Error("Workspace unavailable"));
+    };
+    open.onsuccess = () => {
+      const db = open.result;
+      try {
+        if (blocked) return;
+        const tx = db.transaction("workspace", "readonly");
+        const request = tx.objectStore("workspace").get(key);
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = () => reject(tx.error ?? Error("Workspace read aborted"));
+      } catch (error) {
+        reject(error);
+      } finally {
+        db.close();
+      }
+    };
+  });
+}
+
+export function readBrowserWorkspace(digest: string, selection: WorkspaceSelection): Promise<WorkspaceRead> {
+  return readWorkspace(digest, selection, {
+    readPrimary: readOriginalKey,
+    readLocal: key => localStorage.getItem(key),
+  });
+}

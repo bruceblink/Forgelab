@@ -1,0 +1,70 @@
+// Run with Node 24 after installing web's locked Playwright and Chromium.
+// Use an isolated origin; never open a user's profile or a product URL.
+import {chromium} from "../../web/node_modules/playwright/index.mjs";
+import {stripTypeScriptTypes} from "node:module";
+import {readFile} from "node:fs/promises";
+import assert from "node:assert/strict";
+import {catalog} from "../../web/src/runtime/product.mjs";
+
+const source = stripTypeScriptTypes(await readFile(new URL("../src/storage.ts", import.meta.url), "utf8"));
+const browser = await chromium.launch({headless:true});
+try {
+  const page = await browser.newPage();
+  await page.route("**/*", async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== "https://draft.invalid") return route.abort();
+    if (url.pathname === "/") return route.fulfill({contentType:"text/html",body:"<!doctype html>"});
+    if (url.pathname === "/storage.js") return route.fulfill({contentType:"text/javascript",body:source});
+    if (!/^\/(web\/src\/runtime\/workspace-selection\.mjs|runner\/contract\/(validation\.mjs|schema\/[a-z.-]+\.json))$/.test(url.pathname)) return route.abort();
+    return route.fulfill({body:await readFile(new URL("../.." + url.pathname, import.meta.url)),
+      contentType:url.pathname.endsWith(".json") ? "application/json" : "text/javascript"});
+  });
+  await page.goto("https://draft.invalid");
+  const result = await page.evaluate(async entries => {
+    const {createWorkspaceSelection} = await import("/web/src/runtime/workspace-selection.mjs");
+    const {readBrowserWorkspace} = await import("/storage.js");
+    const selection = createWorkspaceSelection(entries);
+    const digest = selection.defaultBinding.manifest_sha256;
+    const read = () => readBrowserWorkspace(digest, selection);
+    const empty = await read();
+    const created = (await indexedDB.databases()).some(db => db.name === "forgelab");
+    const b = selection.defaultBinding, keys = selection.keysFor(b);
+    const run = {contract_version:2, run_id:"sample", experiment:b.experiment, revision:b.revision,
+      state:"failed", message:"test", error:{code:"test"}};
+    const row = {schema_version:2, experiment:b.experiment, revision:b.revision, manifest_sha256:digest,
+      edit:{path:b.editable_files[0], source:"old"}, activities:[], history:[run, {...run, revision:"foreign"}]};
+    const open = version => new Promise((resolve,reject) => {
+      const req = indexedDB.open("forgelab",version);
+      req.onupgradeneeded = e => { if (!e.oldVersion) req.result.createObjectStore("workspace"); };
+      req.onblocked = () => reject(Error("reader leaked a connection"));
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const db = await open(1);
+    await new Promise((resolve,reject) => {
+      const tx = db.transaction("workspace","readwrite");
+      tx.objectStore("workspace").put(row,keys.primary);
+      tx.oncomplete = resolve;
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+    localStorage.setItem(keys.pending,"{");
+    const current = await read();
+    const newer = await open(2);
+    const future = await read();
+    const original = await new Promise((resolve,reject) => {
+      const req = newer.transaction("workspace").objectStore("workspace").get(keys.primary);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    newer.close();
+    return [empty.reads.primary, created, current.origin, current.history.length,
+      current.historyTrust, current.historical.map(h => h.origin), future.reads.primary,
+      future.history.length, JSON.stringify(original) === JSON.stringify(row), localStorage.getItem(keys.pending)];
+  }, catalog.registry);
+  assert.deepEqual(result, ["missing",false,"primary",1,"display-only",
+    ["invalid-pending","unrecognized-history"],"unavailable",0,true,"{"]);
+  console.log("Chromium",browser.version(),"read-only history and version isolation passed");
+} finally {
+  await browser.close();
+}
