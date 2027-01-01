@@ -85,9 +85,6 @@ def main():
         browser = playwright.chromium.launch(executable_path=args.chromium, headless=True,
             args=["--no-sandbox", "--disable-dev-shm-usage"])
         try:
-            context = browser.new_context(service_workers="block", has_touch=True)
-            context.add_init_script(f"({WORKER_TRACE})()")
-
             def guard(route):
                 request = route.request
                 url = urlsplit(request.url)
@@ -97,25 +94,35 @@ def main():
                     unexpected.append({"method":request.method, "origin":f"{url.scheme}://{url.netloc}"})
                     route.abort()
 
-            context.route("**/*", guard)
-            page = context.new_page()
-            page.on("pageerror", lambda error: errors.append(str(error)))
-            page.on("websocket", lambda socket: unexpected.append({"websocket":True}))
-            page.set_default_timeout(15000)
-            page.goto(base + "/")
-            require(page.evaluate("crossOriginIsolated"), "Cross-origin isolation required")
+            # A saved layout draft must not mask the missing-starter recovery test.
+            def fresh_page():
+                context = browser.new_context(service_workers="block", has_touch=True)
+                context.add_init_script(f"({WORKER_TRACE})()")
+
+                context.route("**/*", guard)
+                page = context.new_page()
+                page.on("pageerror", lambda error: errors.append(str(error)))
+                page.on("websocket", lambda socket: unexpected.append({"websocket":True}))
+                page.set_default_timeout(15000)
+                page.goto(base + "/")
+                require(page.evaluate("crossOriginIsolated"), "Cross-origin isolation required")
+                return page
+
             rows = catalog()
             result = {"playwright":version("playwright"), "chromium":browser.version, "headless":True}
             if args.suite in ("layout", "all"):
+                page = fresh_page()
                 result["layout"] = verify_layout(page, base, rows, evidence, require)
+                page.context.close()
             if args.suite in ("runs", "all"):
+                page = fresh_page()
                 result["runs"] = verify_runs(page, base, rows, ROOT / "dist", require)
+                page.context.close()
             require(not errors and not unexpected, f"Page errors: {errors}; unexpected requests: {unexpected}")
             result.update(page_errors=errors, unexpected_requests=unexpected)
             output = evidence / f"f2a-browser-{args.suite}.json"
             output.write_text(json.dumps(result, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
             print(f"F2 browser acceptance passed: {output}")
-            context.close()
         finally:
             browser.close()
 

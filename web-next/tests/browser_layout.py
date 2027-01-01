@@ -117,12 +117,41 @@ def interaction(page, base, rows, require):
     expect(source).to_have_value(draft)
     page.locator("#workspace-select").select_option(rows[1]["manifest_sha256"])
     expect(page.get_by_text("This registered experiment does not authorize source edits.")).to_be_visible()
-    require(page.locator("#source,#solution,#reset").count() == 0, "Fixed module has no editor")
+    require(page.locator("#source,#solution,#reset,#save-draft").count() == 0, "Fixed module has no editor")
     page.locator("#workspace-select").select_option(rows[0]["manifest_sha256"])
     expect(page.locator("#source")).to_have_value(draft)
     page.locator("#reset").click()
     page.locator('#workspace-confirm button[value="confirm"]').click()
     expect(page.locator("#source")).to_have_value(original)
+    source.fill(draft)
+    page.evaluate("""() => {
+      const put = IDBObjectStore.prototype.put;
+      IDBObjectStore.prototype.put = function(...args) {
+        if (this.transaction.db.name === 'forgelab-web-next-drafts') {
+          IDBObjectStore.prototype.put = put;
+          throw new DOMException("full", "QuotaExceededError");
+        }
+        return put.apply(this, args);
+      };
+    }""")
+    save = page.locator("#save-draft")
+    expect(save).to_be_enabled()
+    save.click()
+    status = page.locator("#draft-status")
+    expect(status).to_contain_text("Retry")
+    expect(source).to_have_value(draft)
+    save.click()
+    expect(status).to_contain_text("Saved")
+    page.reload()
+    expect(source).to_have_value(draft)
+    expect(status).to_contain_text("Restored")
+    page.locator("#reset").click()
+    page.locator('#workspace-confirm button[value="confirm"]').click()
+    expect(source).to_have_value(original)
+    save.click()
+    expect(status).to_contain_text("Saved")
+    page.reload()
+    expect(source).to_have_value(original)
 
 
 def verify_layout(page, base, rows, evidence, require):
