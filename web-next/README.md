@@ -52,3 +52,7 @@ python3 -B tests/browser.py --chromium /absolute/path/to/chromium
 ```
 
 可用 `--suite layout` 或 `--suite runs` 单独运行布局或运行测试。默认运行两组。测试证据写入本机 `evidence/`，该目录不纳入 Git。
+
+### F2-B 草稿存储层独立验证
+
+在原版 web 依赖及其锁定的 Playwright Chromium 安装完成后，在 web-next 使用 Node.js 24 执行 `node tests/browser-drafts.mjs`。使用临时浏览器上下文及拦截的测试域名，不读取用户浏览器配置。测试复用编译清单和原工作区请求校验，验证独立 IndexedDB 的刷新恢复、只读实验拒写、旧版本冲突和写请求成功后事务中止再重试。旧版待保存键保留。测试只覆盖存储层；候选编辑器尚未接入，不能据此认定刷新恢复、重置或错误提示已经交付。
