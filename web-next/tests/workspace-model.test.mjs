@@ -52,3 +52,14 @@ test("an editor response cannot overwrite a later edit or a newer load", async (
   assert.equal(await first, false);
   assert.equal(store.get(digest).source, "new starter");
 });
+
+test("restore initializes only an empty editable session, never replaces edits", async () => {
+  const store = makeStore(async () => ({path:editable.editable_files[0], source:"starter"}));
+  assert.throws(() => store.restore(fixed.manifest_sha256, "draft"), /Fixed workspace/);
+  const pending = store.load(digest, "starter");
+  assert.equal(store.restore(digest, "saved"), true);
+  assert.equal(await pending, false);
+  store.setSource(digest, "new edit");
+  assert.equal(store.restore(digest, "stale"), false);
+  assert.equal(store.get(digest).source, "new edit");
+});

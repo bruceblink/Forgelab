@@ -29,6 +29,14 @@ export function createWorkspaceStore(resolve:(digest:string)=>Binding, readEdito
     get(digest:string):Readonly<Session> {
       return {...session(digest)};
     },
+    restore(digest:string, source:string):boolean {
+      editable(digest);
+      const value = session(digest);
+      if (value.source !== undefined) return false;
+      value.source = source;
+      value.version++;
+      return true;
+    },
     async load(digest:string, name:EditorName):Promise<boolean> {
       const binding = editable(digest);
       const value = session(digest);

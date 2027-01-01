@@ -1,3 +1,4 @@
+import {draftStorage} from "./drafts.ts";
 import {catalog, workspaces, supervisor} from "../../web/src/runtime/product.mjs";
 import {validateEventShape} from "../../runner/contract/validation.mjs";
 import {createRunAdapter, type RunSnapshot} from "./run-adapter.ts";
@@ -38,6 +39,9 @@ class WorkspaceView {
   private digest:string|undefined;
   private mountId = 0;
   private running = false;
+  private saving = false;
+  private versions = new Map<string, number>();
+  private draftMessages = new Map<string, string>();
   private loading = false;
   private timeouts = new Map<string, number>();
   private store = createWorkspaceStore(workspaces.resolve, async (binding, name) => {
@@ -48,7 +52,7 @@ class WorkspaceView {
   private adapter = createRunAdapter({workspaces:runPort, supervisor, validateEventShape, onChange: s => this.paint(s)});
   constructor(private navigate:(digest:string)=>void) {}
   get busy():boolean { return this.isBusy(); }
-  private isBusy():boolean { return this.running || this.adapter.busy; }
+  private isBusy():boolean { return this.saving || this.running || this.adapter.busy; }
   private get<T extends Element>(selector:string):T|undefined {
     return this.root?.querySelector<T>(selector) ?? undefined;
   }
@@ -56,7 +60,7 @@ class WorkspaceView {
   private controls():void {
     const editable = this.digest ? workspaces.resolve(this.digest).editable_files.length > 0 : false;
     const ready = Boolean(this.digest && (!editable || this.store.get(this.digest).source !== undefined));
-    for (const selector of ["#run", "#stop", "#source", "#solution", "#starter", "#reset", "#timeout", "#workspace-select"]) {
+    for (const selector of ["#save-draft", "#run", "#stop", "#source", "#solution", "#starter", "#reset", "#timeout", "#workspace-select"]) {
       const item = this.get<HTMLButtonElement|HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>(selector);
       if (!item) continue;
       if (selector === "#stop") item.disabled = !this.running || Boolean(this.adapter.snapshot?.cancelRequested);
@@ -149,6 +153,59 @@ class WorkspaceView {
     });
   }
 
+  private draftStatus(target:string, text:string):void {
+    this.draftMessages.set(target, text);
+    const status = this.get<HTMLElement>("#draft-status");
+    if (status && this.digest === target) status.textContent = text;
+  }
+
+  private async restore(target:string):Promise<void> {
+    const id = this.mountId;
+    this.loading = true;
+    this.controls();
+    this.draftStatus(target, "Checking for a saved draft…");
+    let failed = false;
+    try {
+      const draft = await draftStorage(workspaces, target).read();
+      if (id !== this.mountId) return;
+      if (draft && this.store.restore(target, draft.source)) {
+        this.versions.set(target, draft.version);
+        this.get<HTMLTextAreaElement>("#source")!.value = draft.source;
+        this.draftStatus(target, "Restored from this browser.");
+        return;
+      }
+    } catch {
+      failed = true;
+    } finally {
+      if (id === this.mountId) { this.loading = false; this.controls(); }
+    }
+    if (id !== this.mountId) return;
+    this.draftStatus(target, "No draft saved.");
+    await this.load("starter");
+    if (failed && id === this.mountId)
+      this.draftStatus(target, "Could not read saved draft. Copy edits before reloading to retry.");
+  }
+
+  private async save(target:string):Promise<void> {
+    const source = this.store.get(target).source;
+    if (this.isBusy() || this.loading || this.digest !== target || source === undefined) return;
+    this.saving = true;
+    this.controls();
+    this.draftStatus(target, "Saving…");
+    try {
+      const version = await draftStorage(workspaces, target).save(source, this.versions.get(target) ?? 0);
+      this.versions.set(target, version);
+      this.draftStatus(target, this.store.get(target).source === source ? "Saved in this browser." : "Unsaved changes.");
+    } catch (error) {
+      this.draftStatus(target, error instanceof Error && error.message === "Draft version conflict"
+        ? "Saved draft changed. Copy your edits before reloading."
+        : "Not saved. Retry with Save draft. Check the source and browser storage.");
+    } finally {
+      this.saving = false;
+      this.controls();
+    }
+  }
+
   private async load(name:"starter"|"solution", confirm = false):Promise<void> {
     if (!this.digest || this.isBusy() || this.loading) return;
     const id = this.mountId, target = this.digest;
@@ -163,6 +220,7 @@ class WorkspaceView {
       const source = this.get<HTMLTextAreaElement>("#source");
       if (source) { source.value = this.store.get(target).source ?? ""; source.removeAttribute("aria-invalid"); }
       this.paintContext();
+      if (applied) this.draftStatus(target, "Not saved. Save draft to keep this source after reload.");
       this.message(applied ? `${name === "starter" ? "Starter" : "Reference"} source loaded · tab-local draft` : "A newer draft was kept.");
     } catch {
       if (id === this.mountId) this.message("Source could not be verified or loaded. Try loading the starter again.", true);
@@ -280,25 +338,30 @@ class WorkspaceView {
     editor.innerHTML = `
       <div class="workspace-editor-heading"><div><h2></h2><p class="data muted"></p></div><span class="workspace-tag">Authorized source</span></div>
       <div class="workspace-actions"><button class="btn" id="starter" type="button">Load starter</button>
-      <button class="btn" id="solution" type="button">Load reference</button><button class="btn" id="reset" type="button">Reset code</button></div>
+      <button class="btn" id="solution" type="button">Load reference</button><button class="btn" id="reset" type="button">Reset code</button>
+      <button class="btn" id="save-draft" type="button">Save draft</button></div>
+      <p class="muted" id="draft-status" role="status"></p>
       <label for="source" class="workspace-source-label">Go source</label>
       <textarea id="source" rows="17" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="source-help workspace-message"></textarea>
-      <p id="source-help" class="muted">Only this file can be replaced. Drafts stay in this tab.</p>`;
+      <p id="source-help" class="muted">Only this file can be replaced. Save explicitly in this browser. Reset changes only this tab until saved.</p>`;
     editor.querySelector("h2")!.textContent = path.split("/").at(-1) ?? path;
     editor.querySelector(".data")!.textContent = path;
     const source = this.get<HTMLTextAreaElement>("#source")!;
     const saved = this.store.get(row.digest).source;
     source.value = saved ?? "";
+    this.draftStatus(row.digest, this.draftMessages.get(row.digest) ?? "");
+    this.get<HTMLButtonElement>("#save-draft")!.onclick = () => void this.save(row.digest);
     source.oninput = () => {
       source.removeAttribute("aria-invalid");
       this.store.setSource(row.digest, source.value);
-      this.message("Draft changed · tab-local only");
+      this.draftStatus(row.digest, "Unsaved changes.");
+      this.message("");
       this.paintContext();
     };
     this.get<HTMLButtonElement>("#starter")!.onclick = () => void this.load("starter", this.store.get(row.digest).source !== undefined);
     this.get<HTMLButtonElement>("#solution")!.onclick = () => void this.load("solution", true);
     this.get<HTMLButtonElement>("#reset")!.onclick = () => void this.load("starter", true);
-    if (saved === undefined) void this.load("starter");
+    if (saved === undefined) void this.restore(row.digest);
   }
 
   unmount():void {
