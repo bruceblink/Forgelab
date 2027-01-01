@@ -226,3 +226,56 @@ export function readBrowserWorkspace(digest: string, selection: WorkspaceSelecti
     readLocal: key => localStorage.getItem(key),
   });
 }
+
+// Candidate-only journal. Accept only the live adapter's terminal event,
+// never a legacy workspace or a cancellation request without a final result.
+export async function saveTerminal(selection: WorkspaceSelection,
+  snapshot: import("./run-adapter.ts").RunSnapshot): Promise<"saved" | "duplicate"> {
+  const {digest, runId, state, event} = snapshot;
+  const binding = selection.resolve(digest);
+  if (!event || !runId.trim() || new TextEncoder().encode(runId).length > 128 ||
+      event.run_id !== runId || event.state !== state || event.contract_version !== 2 ||
+      event.experiment !== binding.experiment || event.revision !== binding.revision ||
+      !["succeeded","cancelled","failed","timeout"].includes(state) ||
+      typeof event.message !== "string" || snapshot.issue !== undefined ||
+      (event.result?.manifest_sha256 !== undefined && event.result.manifest_sha256 !== digest) ||
+      (state === "succeeded" && !storedRun(event, binding))) {
+    throw Error("Terminal identity mismatch");
+  }
+  // Match the run adapter's byte-for-byte JSON comparison. Snapshot before
+  // yielding so a caller cannot change the payload while the database opens.
+  const payload = JSON.stringify({digest, event});
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("forgelab-web-next-runs", 1);
+    let blocked = false;
+    open.onblocked = () => { blocked = true; reject(Error("Run storage blocked")); };
+    open.onupgradeneeded = () => open.result.createObjectStore("terminals");
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      try {
+        if (blocked) return;
+        // Serialize the read and insert across concurrent tabs. A conflicting
+        // replay cannot overwrite the first observed terminal.
+        const tx = db.transaction("terminals", "readwrite");
+        const store = tx.objectStore("terminals");
+        const existing = store.get(runId);
+        let duplicate = false;
+        tx.onabort = () => reject(tx.error ?? Error("Terminal transaction aborted"));
+        tx.oncomplete = () => resolve(duplicate ? "duplicate" : "saved");
+        existing.onsuccess = () => {
+          if (existing.result === undefined) store.add(payload, runId);
+          else if (existing.result === payload) duplicate = true;
+          else {
+            tx.abort();
+            reject(Error("Conflicting terminal for run ID"));
+          }
+        };
+      } catch (error) {
+        reject(error);
+      } finally {
+        db.close();
+      }
+    };
+  });
+}
