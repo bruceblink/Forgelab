@@ -1,6 +1,6 @@
-# ForgeLab Product Frontend VNext
+# ForgeLab 产品与架构设计
 
-状态：2026-12-29，F0 视觉设计与功能边界经项目负责人评审确认，冻结基准为 [V8.1 高保真可交互原型](research/f0-frontend-prototype-v8-1/ForgeLab-F0-V8.html)。F1–F4 尚未验收；合成演示不是正式产品或真实执行验收。用户要求彻底重写前端设计，使 ForgeLab 成为完整、SaaS 风格的产品，而非实验网页或旧 UI 换皮。此文件定义产品与交互；执行顺序和验收状态由 [唯一开发计划](DEVELOPMENT_PLAN.md) 维护，Runner 语义由 [统一 Runner Contract](runner/contract/contract.md) 决定。
+[V8.1 高保真原型](research/f0-frontend-prototype-v8-1/ForgeLab-F0-V8.html) 是已确认的视觉和功能基准，不代表全部功能已实现。本文定义目标行为；交付顺序和实际结果见[唯一开发计划](DEVELOPMENT_PLAN.md)。执行语义见 [Runner Contract](runner/contract/contract.md)。
 
 ## 1. 产品定位
 
@@ -8,17 +8,23 @@ ForgeLab 是面向系统工程师、后端工程师、基础设施开发者和�
 
 SaaS 风格描述的是产品完成度、现代信息架构、可信交互和视觉语言；不是将 Local-first 变为在线执行服务。保持 Guest 本地免费实验、Unkernel-only、独立静态部署与既有可选身份服务。不引入多租户远程任务、容器服务、付费能力、云端数据库、任意用户代码执行或未经授权的数据同步。任何未来商业化能力另行进行产品、安全和服务端权限决策。
 
-## 2. 当前实现审计与重写边界
+## 2. 模块职责与重写边界
 
-源码基线 [0759bc7d02641dc25d7ca6137971ae07a966f2d3](https://github.com/bruceblink/forgelab/tree/0759bc7d02641dc25d7ca6137971ae07a966f2d3)。只读源码审计，未运行新前端：
+默认进入实验目录。先展示可用实验，再提示进行中的工作。打开实验后，用户可以查看说明、编辑授权文件、运行、根据真实检查结果定位问题，或在确认后恢复起始代码。恢复代码不能抹除已保存的运行证据。
 
-- [web/src/main.ts](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/main.ts) 625 行，包含页面 HTML、选择路由、IndexedDB 与导入导出、运行生命周期、鉴权、事件和渲染；[style.css](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/style.css) 387 行。页面主要采用个人、管理、调试三种画面，单文档固定一个 experiment/revision，切换先保存再重载。旧静态 trace-graph 由预设条形构成，不证明真实 Guest 事件。
-- [product.mjs](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/runtime/product.mjs) 已提供唯一生成 Registry、AssetCatalog、WorkspaceSelection、Supervisor 和 Worker 实际接线。新前端不能重复实现执行协议、另编测试 runner、用宿主替代 Guest 或从界面授予成功。
-- [workspace-selection.mjs](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/runtime/workspace-selection.mjs)、[supervisor.mjs](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/runtime/supervisor.mjs)、[verified-guest.mjs](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/runtime/verified-guest.mjs) 定义实际选择、授权、执行、结果校验和生命周期。新视图只消费已验证事实。
-- [auth.ts](https://github.com/bruceblink/forgelab/blob/0759bc7d02641dc25d7ca6137971ae07a966f2d3/web/src/auth.ts) 使用现有 Keystone 身份桥接及可选 Auth0，静态 UI 门控不是服务端授权。不得在新界面伪造管理员角色、付费权益、可信远端结果或生产登录验收。
-- 2026-12-26 的历史核查中，[PR #81](https://github.com/bruceblink/forgelab/pull/81) 是独立双版本私有 Guest 实验，不是新产品 UI 或新实验注册。2026-12-29，[PR #99](https://github.com/bruceblink/forgelab/pull/99) 合并至 `cbebcfd3711f173d1934cf4203e2ccf8623e77e8`，G6 冻结回执生效，状态为 CORE_FROZEN，实际已注册五项实验。F0 原型继承该固定基线的注册身份与唯一接线契约，正式 UI 重写不得修改已冻结核心。
+原产品 `web/` 保留现有静态发布与回归入口。候选 `web-next/` 使用 TypeScript 和 Vite；两个入口共用 [product.mjs](web/src/runtime/product.mjs) 的实际执行路径。下图说明运行关系；持久化与身份接入另行验收。
 
-保留实际运行时、现有静态发布版本、现有数据与可复核旧视图证据。界面结构、布局、导航、视觉令牌和组件可以彻底重新设计，不以旧 CSS、旧参考图或旧模板为约束。新前端先作为同一仓库隔离候选项目（候选路径 `web-next/`，具体框架和分包在 F1 评估决定），不创建新远端仓库，不改变现有 Pages 生产入口。
+![可信构建、浏览器与 Guest 的执行关系](docs/diagrams/runner-v2-target.svg)
+
+- Browser Workspace：新前端仅以类型化接口使用当前真实 Registry/Host Supervisor/Worker，真实运行核不重写，不直接启动 Guest、不自行授予 accepted。
+- Experiment Registry：固定实验身份、Manifest、授权编辑范围、制品摘要与资源根。只能从经校验的构建产物生成。
+- Host Supervisor / Result Validator：统一请求、终态 latch、取消/deadline、证据集合与结果重算、Worker terminate。只接受固定身份，不从输入拼接命令。
+- Dedicated Web Worker / Unkernel Guest：一次运行一次隔离；验证同源资源、只读输入与私有临时工作区。完整 module 的自有 package 在 Guest 编译、链接和测试，固定标准库/外部 archive 可预制。正常终态先 Guest stop，再 Worker terminate；强制结束不能冒充 OS 资源回收证明。
+- Trusted Module Builder：在可信构建阶段联网核验固定来源、依赖、许可证、Go 工具链；生成 inventory、DAG、配方、Manifest、制品、registry。用户运行不联网下载依赖、不调用宿主命令、不挂载主机目录。
+- 本地数据：目标是用 IndexedDB 隔离保存草稿、历史与进度。缓存按发行身份隔离，不能保存令牌。当前候选的内存状态不能作为持久化证据。
+- 身份与权益由[认证服务](docs/auth.md)核验；Cloudflare Pages 仅静态托管。界面隐藏入口不能代替服务端授权。
+
+Local-first、Unkernel-only、Go 1.27.4、linux/arm64、单 vCPU、CGO_ENABLED=0；固定预算以契约为准。禁止旧固定二进制、单文件或兼容执行分支作为目标实现。诊断/原生参考不属于用户后端，不可作为 v2 成功判定。WebAssembly/Worker 隔离不等于已认证多租户沙箱，客户端证据不是服务端可信证明。tmpfs 内恢复不等于物理持久性。公开分发前核验实际 release 的许可及对应源码、真实 Access/鉴权、静态资源和缓存；不绕过既有门禁。
 
 ## 3. 产品信息架构
 
@@ -73,8 +79,9 @@ SaaS 风格描述的是产品完成度、现代信息架构、可信交互和视
 - 前端使用明确的 idle/initializing/recovering/queued/running/terminal 状态及真实 Runner event；UI 不另造 accepted，正常/取消/超时依据唯一 Supervisor 终态。日志、结果、证据和阶段有界，未知拒绝映射为成功。Run/Stop 重复点击、切换、重载、旧事件、Worker close、存储失败要有确定行为。
 - 工作区按实验 manifest digest 与 revision 隔离；界面列表/搜索只是视图。保留旧内容可读取、新授权范围验证后显式迁移。存储适配先验证现行 IndexedDB 结构和历史读回，使用可回退的版本化 schema；不在两前端并存时双写真实数据。
 - 生产登录与权益仍由现有服务端能力证明。浏览器不保存隐私令牌或缓存 auth/entitlement。未授权管理和付费入口应拒绝，而非仅隐藏按钮。
-- F1 评估前端框架、路由、状态、代码编辑组件；以可维护性、包体、离线静态部署、浏览器兼容、响应式无障碍与真实 Runner 集成为评价标准。使用明确固定依赖版本及相同测试数据，不能预设引入重型运行时或最新库。核心 Go/Unkernel/契约/Builder/Registry/Worker 依赖锁不变；新增 UI 依赖单独锁定和审核。
-- 候选应先运行静态/合成原型及适配合同，再在独立有访问边界的预览接入实际 Registry 和 Supervisor；既有 `web/dist` 与 Cloudflare Pages 配置保持不变。迁移时实际核定核心文件摘要变化、建立新 UI 发行身份、离线缓存版本与静态制品清单；真实完整 CI/Guest/授权/离线/发布门禁重新验收后才可切换默认。
+
+- 构建工具版本以 [候选包声明](web-next/package.json) 和锁文件为准。新增编辑器或路由依赖前，比较包体、离线可用性、键盘可访问性和真实运行开销。
+- 保留原产品的 `web/dist` 和 Cloudflare Pages 配置。候选仅在隔离环境验收。若改动冻结文件，必须独立审查，不能以候选验收替代核心维护流程。
 
 ## 6. 验收要求
 
