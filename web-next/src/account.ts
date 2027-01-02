@@ -30,9 +30,9 @@ export function mountAccount(panel: HTMLElement, identity: Identity): () => void
     const messages = {
       local:"Guest · Sign-in is not configured.",
       checking:"Checking your session…",
-      signed_out:"Guest · Public labs available",
+      signed_out:error === "session_expired" ? "Session expired. Sign in again or continue as a guest." : "Guest · Public labs available",
       authenticated:(view.username || "Member") + " · " + view.plan,
-      denied:"Access denied · Public labs only",
+      denied:"Sign-in not completed. You can retry or continue as a guest.",
       unavailable:retryLogout ? "Sign-out not confirmed." : error === "popup_blocked"
         ? "Login window blocked." : "Identity service unavailable."
     };
@@ -42,7 +42,9 @@ export function mountAccount(panel: HTMLElement, identity: Identity): () => void
       const labels = {read:"Read",run:"Run",premium:"Premium",admin:"Administrator"};
       const enabled = (Object.keys(labels) as Array<keyof typeof labels>)
         .filter(key => view.capabilities[key]).map(key => labels[key]);
-      permissions.textContent = enabled.length ? enabled.join(" · ") : "Public labs only";
+      permissions.textContent = view.provider === "keylo"
+        ? "Signing out of ForgeLab does not sign you out of other Keylo apps."
+        : enabled.length ? enabled.join(" · ") : "Public labs only";
     }
     action.hidden = view.status === "local";
     action.disabled = pending || view.status === "checking";
@@ -60,8 +62,8 @@ export function mountAccount(panel: HTMLElement, identity: Identity): () => void
     failed = false;
     render();
     try {
-      if (view.status === "authenticated" || error === "logout_unconfirmed") identity.logout();
-      else if (view.status === "unavailable" && error !== "popup_blocked") await identity.initializeAuth();
+      if (view.status === "authenticated" || error === "logout_unconfirmed") await identity.logout();
+      else if (view.provider !== "keylo" && view.status === "unavailable" && error !== "popup_blocked") await identity.initializeAuth();
       else await identity.login();
     } catch { failed = true; }
     finally { pending = false; render(); }

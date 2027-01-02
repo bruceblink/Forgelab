@@ -41,7 +41,7 @@ test("Keylo public client uses discovery, one-use PKCE, verified identity and lo
   });
   const auth=createKeylo(issuer,client);
   t.after(()=>auth.logout());
-  for(mode of ["state","issuer","nonce","signature","ok"]){
+  for(mode of ["state","issuer","nonce","signature","expiry","ok"]){
     await auth.login();
     assert.equal(destination.searchParams.get("code_challenge_method"),"S256");
     const params=new URLSearchParams({code:"synthetic",iss:mode==="issuer"?origin:issuer,
@@ -51,12 +51,35 @@ test("Keylo public client uses discovery, one-use PKCE, verified identity and lo
     await auth.initializeAuth();
     assert.equal(location.href,origin+"/#account");
     assert.equal(data.size,0);
-    assert.equal(auth.getAuthSnapshot().authenticated,mode==="ok",mode);
+    assert.equal(auth.getAuthSnapshot().authenticated,mode==="ok" || mode==="expiry",mode);
+    if (mode==="expiry") {
+      const now=Date.now();
+      const time=t.mock.method(Date,"now",()=>now+121000);
+      auth.checkExpiry();
+      assert.equal(auth.getAuthSnapshot().error,"session_expired");
+      assert.equal(auth.getAuthSnapshot().authenticated,false);
+      time.mock.restore();
+    }
     auth.logout();
     assert.equal(auth.getAuthSnapshot().authenticated,false);
     location.href=callback;
     await auth.initializeAuth();
     assert.equal(auth.getAuthSnapshot().status,"denied");
   }
-  assert.equal(exchanges,3);
+  assert.equal(exchanges,4);
+});
+
+test("Returning from Keylo using Back releases the pending screen and clears the verifier",async t=>{
+  const issuer="https://id.invalid";
+  globalThis.location={origin:"https://app.invalid",assign:()=>{}};
+  t.mock.method(globalThis,"fetch",async()=>Response.json({issuer,authorization_endpoint:issuer+"/authorize",
+    token_endpoint:issuer+"/token",jwks_uri:issuer+"/keys"}));
+  const auth=createKeylo("https://id.invalid","lab");
+  const storage=new Map();
+  globalThis.sessionStorage={setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
+  await auth.login();
+  assert.equal(storage.size,1);
+  auth.resume();
+  assert.equal(auth.getAuthSnapshot().status,"signed_out");
+  assert.equal(storage.size,0);
 });
