@@ -123,3 +123,11 @@
   .workspace textarea { min-block-size: 43vh; }
   .workspace #output { min-block-size: 14rem; }
 }
+.entry-strip { padding: .75rem 1rem; border-block-start: 1px solid var(--line); }
+.entry-strip .workspace-field { flex: 1 1 15rem; }
+.entry-strip select { inline-size: 100%; min-inline-size: 0; }
+.entry-strip .muted { font-size: .8125rem; margin-block-start: .35rem; }
+.workspace #entry-main { margin-block: .55rem 0; padding: .6rem .8rem; tab-size: 2; font-size: .8125rem; }
+@media (min-width: 74em) {
+  .workspace-body { grid-template-columns: minmax(15rem, 20%) minmax(0, 1fr) minmax(18rem, 28%); }
+}

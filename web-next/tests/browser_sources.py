@@ -5,7 +5,7 @@ from playwright.sync_api import expect
 
 
 def verify_sources(page, base, rows, dist, require):
-    checked = 0
+    checked = entries = 0
     for width in (390, 1440):
         page.set_viewport_size({"width": width, "height": 844})
         for row in rows:
@@ -35,6 +35,24 @@ def verify_sources(page, base, rows, dist, require):
             if width == 1440:
                 require(page.locator(".workspace-evidence").bounding_box()["x"] >
                         picker.bounding_box()["x"] + picker.bounding_box()["width"], "Console beside source")
+            targets = manifest["test_targets"]
+            controls = page.locator("#entry-target")
+            expect(controls.locator("option")).to_have_count(len(targets), timeout=2000)
+            for target in targets:
+                controls.select_option(target["package"])
+                unit = next(u for u in manifest["compile_units"] if u["id"] == target["main_unit"])
+                record = next(f for f in manifest["files"] if f["path"] == unit["files"][0])
+                expect(page.locator("#entry-main")).to_contain_text("func main()")
+                page.locator("#entry-full").click()
+                text = page.locator("#example-code").text_content()
+                require(sha256(text.encode()).hexdigest() == record["sha256"], "Generated main mismatch")
+                require(all(name in text for name in target["checks"]), "Missing test registration")
+                require(page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Entry overflow")
+                page.locator("#entry-tests").click()
+                opened = picker.locator('[aria-current="true"]').get_attribute("data-path")
+                package = next(p for p in manifest["packages"] if p["import_path"] == target["package"])
+                require(opened in package["test_files"] + package["xtest_files"], "Wrong package tests")
+                entries += 1
             for path in paths:
                 select(path)
                 if path in row["editable_files"]:
@@ -55,4 +73,4 @@ def verify_sources(page, base, rows, dist, require):
                 select(initial)
                 expect(page.locator("#source")).to_have_value("// draft kept across files")
                 page.reload()
-    return checked
+    return {"source_files": checked, "generated_mains": entries}
