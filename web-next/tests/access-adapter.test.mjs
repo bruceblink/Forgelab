@@ -156,3 +156,9 @@ test("real Keystone state uses fresh REST capabilities and clears them on outage
   assert.deepEqual(admin,[false,false,false,true,false,false]);
   unsubscribe();
 });
+
+test("a verified Keylo identity is not a grant for any privileged capability", () => {
+  const {adapter} = source(authenticated({provider:"keylo"}));
+  assert.equal(adapter.snapshot().status,"authenticated");
+  assert.deepEqual(adapter.snapshot().capabilities,empty());
+});

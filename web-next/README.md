@@ -2,9 +2,9 @@
 
 ## 范围
 
-本目录是本机受限候选。预览地址固定为 `http://127.0.0.1:4188`，不接入生产。候选从现有 `web/src/runtime/product.mjs` 读取五个实际注册身份，复用现有 Supervisor 和 Runner。只有注册信息允许的文件可以编辑，固定模块只读。
+本目录是受限候选。预览地址固定为 `http://127.0.0.1:4188`，不接入生产。候选从现有 `web/src/runtime/product.mjs` 读取五个实际注册身份，复用现有 Supervisor 和 Runner。只有注册信息允许的文件可以编辑，固定模块只读。
 
-工作区提供 Run 和 Stop。Stop 请求取消后，页面等待 Runner 的真实终态，并显示实际输出和检查结果。选择 Save draft 可将授权文件保存到当前浏览器，刷新后恢复。重置需确认，只有再次保存才会替换已保存的草稿。未保存的编辑和最近一次运行结果只保留在当前标签页内。持久化历史、登录和完整离线功能尚未实现。
+工作区提供 Run 和 Stop。Stop 请求取消后，页面等待 Runner 的真实终态，并显示实际输出和检查结果。选择 Save draft 可将授权文件保存到当前浏览器，刷新后恢复。重置需确认，只有再次保存才会替换已保存的草稿。未保存的编辑和最近一次运行结果只保留在当前标签页内。持久化历史与完整离线功能尚未完成。
 
 ## 准备环境
 
@@ -74,3 +74,14 @@ python3 -B tests/browser.py --chromium /absolute/path/to/chromium
 项目文件只读。并发实验用 Edit task cancellation 返回运行器允许修改的工作副本，查看源码不替换草稿。Command + Enter 或 Control + Enter 运行当前工作副本，不执行只读文件。其他实验保持只读。
 
 使用上面的浏览器命令加 `--suite sources`，在手机和桌面宽度核对各级目录、文件名、内容摘要和草稿保留。
+
+## Keylo 登录
+
+构建时设置 `VITE_KEYLO_ISSUER`（不带尾斜杠的 HTTPS 站点）与 `VITE_KEYLO_CLIENT_ID`（已注册的公开客户端标识）。
+生产回调精确为 `https://lab.likanug.top/`。使用授权码、PKCE S256 和 openid 范围，不使用客户端密钥。
+登录前允许访问公开实验；未配置时显示访客状态。入口为 Account → Sign in with Keylo。
+返回后只在内存中保留登录状态与到期时间。刷新或退出 ForgeLab 后需重新进入登录流程；退出不会结束 Keylo 的其他应用会话。
+登录不授予付费、管理或其他受限能力。不要将个人凭据写入构建环境或验收日志。
+
+运行 `pnpm test` 和 `node tests/browser-account.mjs` 验证隔离身份、签名、回调和界面状态。
+合成验证不代替生产客户端登记、真实登录、退出和受限能力验证。
