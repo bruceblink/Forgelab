@@ -65,7 +65,10 @@ try {
   const click=name=>page.getByRole("button",{name,exact:true}).click();
   const login="Sign in with Keylo", logout="Sign out of ForgeLab";
   const member=p=>p.getByText("Keylo member · Public labs").waitFor();
-  await page.goto(app+"/#account");
+  const [lab]=JSON.parse(await readFile(new URL("../src/catalog.generated.json",import.meta.url),"utf8"));
+  const workspace=app+"/#workspace/"+lab.digest;
+  await page.goto(workspace);
+  await page.locator('[data-area="account"]').click();
   await click(login);
   await page.getByText(/Sign-in not completed/).waitFor();
   assert.equal(exchanges,0);
@@ -74,6 +77,9 @@ try {
   await page.getByText(/Identity service unavailable/).waitFor();
   mode="ok";
   await click("Retry");
+  await page.waitForURL(workspace,{timeout:4000});
+  assert.equal(await page.evaluate(()=>sessionStorage.getItem("forgelab.login.destination")),null);
+  await page.locator('[data-area="account"]').click();
   await member(page);
   assert.equal(page.url(),app+"/#account");
   const cookies=await context.cookies();
@@ -89,7 +95,11 @@ try {
   await second.getByText(/Guest · Public labs available/).waitFor();
   assert.equal((await context.cookies()).length,0);
   mode="short";
+  await page.goto(app+"/#environment");
+  await page.locator('[data-area="account"]').click();
   await click(login);
+  await page.waitForURL(app+"/#environment",{timeout:4000});
+  await page.locator('[data-area="account"]').click();
   await member(page);
   await page.getByText(/Session expired/).waitFor();
   await page.reload();
