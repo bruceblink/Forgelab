@@ -69,8 +69,8 @@ python3 -B tests/browser.py --chromium /absolute/path/to/chromium
 
 ### 运行工作区与完整示例
 
-项目树只显示实验模块的原始相对路径。构建时验证实验清单与制品，去掉制品路径的 src/ 前缀，不把测试生成文件列为源码。并发实验按固定来源记录校验原目录，包括 starter/main.go、solution/main.go 和 vendor。多包实验另外保留 report/testdata/expected.txt。
+项目树只显示实验模块的原始相对路径。构建时验证实验清单与制品，去掉制品路径的 src/ 前缀，不把测试生成文件列为源码。并发实验按固定来源记录校验原目录，包括 starter、solution 和 vendor。教学副本仅将这两个目录中的 main.go 和 main_test.go 分别改名为 task_cancellation.go 和 task_cancellation_test.go，内容仍按历史摘要核验。运行器的输入路径和历史原件不变。多包实验另外保留 report/testdata/expected.txt。
 
-项目文件只读。并发实验用 Edit run.go 返回运行器允许修改的工作副本，查看源码不替换草稿。Command + Enter 或 Control + Enter 运行当前工作副本，不执行只读文件。其他实验保持只读。
+项目文件只读。并发实验用 Edit task cancellation 返回运行器允许修改的工作副本，查看源码不替换草稿。Command + Enter 或 Control + Enter 运行当前工作副本，不执行只读文件。其他实验保持只读。
 
 使用上面的浏览器命令加 `--suite sources`，在手机和桌面宽度核对各级目录、文件名、内容摘要和草稿保留。

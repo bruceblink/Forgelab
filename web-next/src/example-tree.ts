@@ -70,7 +70,7 @@ export function mountProject(root:HTMLElement, digest:string, editable?:string) 
   }
   if (editable) {
     const codeButton = root.querySelector<HTMLButtonElement>("#view-code")!;
-    codeButton.textContent = "Edit run.go";
+    codeButton.textContent = "Edit task cancellation";
     codeButton.onclick = () => {
       show({path:editable, text:""}, true);
       edit.querySelector("textarea")?.focus();

@@ -16,7 +16,10 @@ def verify_sources(page, base, rows, dist, require):
             editable = row["editable_files"]
             if editable:
                 original = json.loads((dist.parents[1] / "docs/audits/g2-errgroup-input-20261209.json").read_bytes())
-                files = {"src/" + f["path"]: f["sha256"] for f in original["origin_files"]}
+                files = {"src/" + f["path"].replace("/main.go", "/task_cancellation.go")
+                         .replace("/main_test.go", "/task_cancellation_test.go"): f["sha256"]
+                         for f in original["origin_files"]}
+                starter = "src/starter/task_cancellation.go"
             if project == "g3-real-module-reference":
                 files["src/report/testdata/expected.txt"] = sha256(b"total=9\n").hexdigest()
             page.goto(base + "/#workspace/" + digest)
@@ -32,7 +35,7 @@ def verify_sources(page, base, rows, dist, require):
             expect(picker.locator("[data-generated]")).to_have_count(0, timeout=1000)
             paths = picker.locator("button").evaluate_all("opts => opts.map(o => o.dataset.path)")
             require(sorted(paths) == sorted(files), "Missing or unexpected source files")
-            initial = "src/starter/main.go" if editable else picker.locator('[aria-current="true"]').get_attribute("data-path")
+            initial = starter if editable else picker.locator('[aria-current="true"]').get_attribute("data-path")
             def select(path):
                 reveal()
                 if path.startswith("src/vendor/"):
@@ -67,6 +70,7 @@ def verify_sources(page, base, rows, dist, require):
                 checked += 1
             if editable:
                 page.locator("#view-code").click()
+                expect(page.locator(".workspace-editor h2")).to_have_text("Task cancellation", timeout=1000)
                 page.locator("#source").fill("// draft kept across files")
                 select(initial)
                 page.locator("#view-code").click()

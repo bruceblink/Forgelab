@@ -345,7 +345,7 @@ class WorkspaceView {
     const facts = this.get<HTMLElement>(".identity-facts")!;
     for (const [key, value] of [["Experiment", row.experiment], ["Revision", row.revision], ["Manifest SHA-256", row.digest],
       ["Source repository", row.source.repository], ["Source commit", row.source.commit], ["Source tree", row.source.tree],
-      ["Editable file", binding.editable_files[0] ?? "None"]]) facts.append(node("dt", key), node("dd", value));
+      ["Runner input path", binding.editable_files[0] ?? "None"]]) facts.append(node("dt", key), node("dd", value));
     const select = this.get<HTMLSelectElement>("#workspace-select")!;
     for (const item of catalog.registry) {
       const option = node("option", `${item.experiment} · ${item.revision}`);
@@ -390,7 +390,6 @@ class WorkspaceView {
       this.get<HTMLElement>(".example-reader")!.append(node("p", "This registered experiment does not authorize source edits.", "muted"));
       return;
     }
-    const path = workspaces.resolve(row.digest).editable_files[0];
     editor.innerHTML = `
       <div class="workspace-editor-heading"><div><h2></h2><p class="data muted"></p></div><span class="workspace-tag">Run workspace</span></div>
       <div class="workspace-actions"><button class="btn" id="starter" type="button">Load starter</button>
@@ -399,9 +398,9 @@ class WorkspaceView {
       <p class="muted" id="draft-status" role="status"></p>
       <label for="source" class="workspace-source-label">Go source · ⌘ / Ctrl + Enter to run</label>
       <textarea id="source" rows="17" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="source-help workspace-message"></textarea>
-      <p id="source-help" class="muted">Run uses this working copy of starter/main.go. Project files stay read only. Save explicitly in this browser. Reset changes only this tab until saved.</p>`;
-    editor.querySelector("h2")!.textContent = path.split("/").at(-1) ?? path;
-    editor.querySelector(".data")!.textContent = path.replace(/^src\//, "");
+      <p id="source-help" class="muted">Run uses this working copy. Project files stay read only. Save explicitly in this browser. Reset changes only this tab until saved.</p>`;
+    editor.querySelector("h2")!.textContent = "Task cancellation";
+    editor.querySelector(".data")!.textContent = "Editable working copy";
     const source = this.get<HTMLTextAreaElement>("#source")!;
     const saved = this.store.get(row.digest).source;
     source.value = saved ?? "";
