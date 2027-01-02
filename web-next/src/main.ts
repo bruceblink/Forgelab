@@ -23,6 +23,29 @@ const settings = settingsToggle.parentElement!;
 const workspaceNav = document.querySelector<HTMLAnchorElement>('[data-area="workspace"]')!;
 let selected: Experiment | undefined;
 let acceptedHash = location.hash;
+let lastPage = "#home";
+const returnKey = "forgelab.login.destination";
+
+function destination(hash: string): string {
+  if (!hash) return "#catalog";
+  const route = parseRoute(hash, experiments);
+  if (!hash.startsWith("#") || route.region === "invalid" || route.region === "account") return "#home";
+  return hash;
+}
+
+// This is only a tab-local navigation hint, never an authorization input.
+function takeDestination(): string {
+  try {
+    const raw = sessionStorage.getItem(returnKey);
+    sessionStorage.removeItem(returnKey);
+    if (raw) {
+      const entry = JSON.parse(raw);
+      const age = Date.now() - entry.at;
+      if (typeof entry.hash === "string" && age >= 0 && age < 600_000) return destination(entry.hash);
+    }
+  } catch { /* A blocked or malformed store must not break sign-in. */ }
+  return "#home";
+}
 const workspace = createWorkspaceView(digest => { location.hash = "workspace/" + digest; });
 
 const labels: Record<Region, string> = {
@@ -101,7 +124,11 @@ function renderAccount(): void {
   heading(labels.account, "ForgeLab / Account");
   const section = panel("Identity and permissions", "Public labs run locally. Signing in does not upload your drafts.");
   content.append(section);
-  disposeAccount = mountAccount(section, identity);
+  disposeAccount = mountAccount(section, {...identity, async login() {
+    try { sessionStorage.setItem(returnKey, JSON.stringify({hash:lastPage, at:Date.now()})); }
+    catch { /* Pages login can still succeed without tab storage. */ }
+    await identity.login();
+  }});
 }
 
 function renderUnavailable(region: "evidence" | "environment"): void {
@@ -121,6 +148,7 @@ function render(): void {
   disposeAccount = undefined;
   workspace.unmount();
   const route = parseRoute(location.hash, experiments);
+  if (route.region !== "account") lastPage = destination(location.hash);
   if (route.region === "workspace" && route.experiment) selected = route.experiment;
   workspaceNav.href = selected ? workspaceHref(selected) : "#workspace";
   workspaceNav.textContent = selected ? "Current lab" : "Choose lab";
@@ -228,7 +256,17 @@ identity.onAuthChange(() => {
   accountLink.textContent = signedIn ? "Account ✓" : "Account";
   accountLink.setAttribute("aria-label", signedIn ? "Account & Access · Signed in" : "Account & Access");
 });
-void identity.initializeAuth();
+const hasCode = new URLSearchParams(location.search).has("code");
+const returning = hasCode || ["state", "error"].some(key => new URLSearchParams(location.search).has(key));
+if (returning) lastPage = takeDestination();
+const returnPage = lastPage;
+void identity.initializeAuth().then(() => {
+  if (!hasCode || !identity.getAuthSnapshot().authenticated ||
+      location.hash !== "#account") return;
+  history.replaceState(null, "", "/" + returnPage);
+  acceptedHash = returnPage;
+  render();
+});
 acceptedHash = location.hash;
 applyTheme();
 render();

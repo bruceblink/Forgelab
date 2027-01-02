@@ -61,11 +61,17 @@ try {
   await page.getByText(/Identity service unavailable/).waitFor();
   mode="ok";
   await click("Retry");
+  await page.waitForURL(app+"/#home",{timeout:4000});
+  await page.locator('[data-area="account"]').click();
   await page.getByText("Keylo member · Public labs").waitFor();
   assert.equal(page.url(),app+"/#account");
   assert.doesNotMatch(await page.evaluate(()=>JSON.stringify([sessionStorage,localStorage])),/fixture-access|pending.v1|eyJ/);
   await click(logout);
+  await page.goto(app+"/#environment");
+  await page.locator('[data-area="account"]').click();
   await click(login);
+  await page.waitForURL(app+"/#environment",{timeout:4000});
+  await page.locator('[data-area="account"]').click();
   await page.getByText("Keylo member · Public labs").waitFor();
   await page.reload();
   await page.getByText(/Guest · Public labs available/).waitFor();
