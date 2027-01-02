@@ -80,7 +80,13 @@ python3 -B tests/browser.py --chromium /absolute/path/to/chromium
 构建时设置 `VITE_KEYLO_ISSUER`（不带尾斜杠的 HTTPS 站点）与 `VITE_KEYLO_CLIENT_ID`（已注册的公开客户端标识）。
 生产回调精确为 `https://lab.likanug.top/`。使用授权码、PKCE S256 和 openid 范围，不使用客户端密钥。
 登录前允许访问公开实验；未配置时显示访客状态。入口为 Account → Sign in with Keylo。
-返回后只在内存中保留登录状态与到期时间。刷新或退出 ForgeLab 后需重新进入登录流程；退出不会结束 Keylo 的其他应用会话。
+纯静态构建仅保留内存登录状态，刷新后重新授权。正式站使用 `VITE_KEYLO_SESSION=pages`，由同源 Pages Function 负责授权码交换、验签和会话恢复。退出只清除当前浏览器的 ForgeLab 会话，不结束其他 Keylo 应用的会话。
+
+部署前为正式环境单独设置 `FORGELAB_SESSION_KEY` 加密绑定（32 个随机字节的 Base64URL 编码，不加 VITE 前缀）。运行 `node scripts/build-login.mjs`，将 `.cache/login/` 的两个文件作为 Pages 专用函数和路由配置上传，不加入静态资源清单。仅 `/auth/*` 进入函数。不得把密钥写入文件、浏览器或日志。
+
+登录请求有效期为 10 分钟。会话 Cookie 仅保存加密的主体标识与校验字段，按 ID Token 的到期时间失效，不自动续期。退出后同步通知同源标签页。服务不可用时仍允许访客运行公开实验。该无状态方案不提供服务端单会话撤销；轮换密钥将使全部会话失效。
+
+隔离测试：构建时设置 `VITE_KEYLO_ISSUER=https://id.invalid` 和 `VITE_KEYLO_CLIENT_ID=synthetic-lab`。静态模式运行 `node tests/browser-keylo.mjs`；开启 pages 模式重新构建后运行 `node tests/browser-pages.mjs`。
 登录不授予付费、管理或其他受限能力。不要将个人凭据写入构建环境或验收日志。
 
 运行 `pnpm test` 和 `node tests/browser-account.mjs` 验证隔离身份、签名、回调和界面状态。

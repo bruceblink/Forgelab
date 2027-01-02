@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {createSession} from "./session.ts";
 import {createKeylo} from "./keylo.ts";
 import {mountAccount} from "./account.ts";
 import "./style.css";
@@ -8,7 +9,9 @@ import {createCatalog} from "./catalog.ts";
 import {parseRoute, workspaceHref, type Experiment, type Region} from "./model.ts";
 import {createWorkspaceView} from "./workspace-view.ts";
 
-const identity = createKeylo(import.meta.env.VITE_KEYLO_ISSUER, import.meta.env.VITE_KEYLO_CLIENT_ID);
+const identity = import.meta.env.VITE_KEYLO_SESSION === "pages"
+  ? createSession(import.meta.env.VITE_KEYLO_ISSUER)
+  : createKeylo(import.meta.env.VITE_KEYLO_ISSUER, import.meta.env.VITE_KEYLO_CLIENT_ID);
 const experiments: readonly Experiment[] = raw;
 const catalog = createCatalog(experiments);
 const content = document.querySelector<HTMLElement>("#content")!;
@@ -212,6 +215,18 @@ window.addEventListener("beforeunload", event => {
 document.querySelector("#skip")!.addEventListener("click", event => {
   event.preventDefault();
   content.querySelector("h1")?.focus();
+});
+window.addEventListener("pageshow", event => {
+  if (event.persisted) identity.resume();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) identity.checkExpiry();
+});
+const accountLink = document.querySelector<HTMLAnchorElement>('a[data-area="account"]')!;
+identity.onAuthChange(() => {
+  const signedIn = identity.getAuthSnapshot().authenticated;
+  accountLink.textContent = signedIn ? "Account ✓" : "Account";
+  accountLink.setAttribute("aria-label", signedIn ? "Account & Access · Signed in" : "Account & Access");
 });
 void identity.initializeAuth();
 acceptedHash = location.hash;

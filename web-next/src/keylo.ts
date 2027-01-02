@@ -21,6 +21,27 @@ export function createKeylo(issuer: string, clientId: string) {
   let expires = 0;
   let timer: number | undefined;
   let generation = 0;
+  let redirecting = false;
+  function discardPending() {
+    redirecting = false;
+    try { sessionStorage.removeItem(pendingKey); } catch { /* Storage may be disabled. */ }
+  }
+  function checkExpiry() {
+    if (!current.authenticated) return;
+    clearTimeout(timer);
+    const remaining = expires - Date.now();
+    if (remaining > 0) {
+      timer = window.setTimeout(checkExpiry, Math.min(remaining, 2147483647));
+      return;
+    }
+    expires = 0;
+    publish({...blank("signed_out"),error:"session_expired"});
+  }
+  function resume() {
+    // The back-forward cache can restore the page as it was just before navigation.
+    if (redirecting) logout();
+    else checkExpiry();
+  }
   function publish(next: AccessSnapshot) {
     current = next;
     for (const fn of listeners) fn();
@@ -49,13 +70,15 @@ export function createKeylo(issuer: string, clientId: string) {
       url.search = new URLSearchParams({client_id:clientId,redirect_uri:redirect,scope:"openid",
         response_type:"code",state,nonce,code_challenge:challenge,code_challenge_method:"S256"}).toString();
       sessionStorage.setItem(pendingKey,JSON.stringify({state,nonce,verifier,issuer,clientId,time:Date.now()}));
+      redirecting = true;
       location.assign(url);
-    } catch {if (id === generation) publish(blank("unavailable"))}
+    } catch {if (id === generation) {discardPending(); publish(blank("unavailable"))}}
   }
   async function initializeAuth() {
     const url = new URL(location.href);
     const params = url.searchParams;
     if (!params.has("code") && !params.has("error") && !params.has("state")) {
+      if (configured) discardPending();
       if (!current.authenticated) publish(blank("signed_out"));
       return;
     }
@@ -65,13 +88,14 @@ export function createKeylo(issuer: string, clientId: string) {
     try {
       const raw = sessionStorage.getItem(pendingKey);
       sessionStorage.removeItem(pendingKey);
+      redirecting = false;
       const p = raw && JSON.parse(raw);
       if (!configured || !p || url.pathname !== "/" || p.issuer !== issuer || p.clientId !== clientId ||
           !Number.isFinite(p.time) || Date.now()<p.time || Date.now()-p.time>lifetime ||
           ![p.state,p.verifier,p.nonce].every(v=>typeof v === "string" && v.length >= 32) ||
           params.getAll("iss").length !== 1 || params.get("iss") !== issuer ||
           params.getAll("state").length !== 1 || params.get("state") !== p.state ||
-          params.has("error") || params.getAll("code").length !== 1) {
+          params.has("error") || params.getAll("code").length !== 1 || !params.get("code")) {
         publish(blank("denied"));
         return;
       }
@@ -86,18 +110,20 @@ export function createKeylo(issuer: string, clientId: string) {
           claims.exp*1000 <= now) throw Error("Invalid identity");
       if (id !== generation) return;
       expires = claims.exp*1000;
-      timer = window.setTimeout(logout,Math.min(expires-now,2147483647));
+
       publish({...blank("authenticated"),authenticated:true,username:"Keylo member",plan:"Public labs"});
+      checkExpiry();
     } catch {if (id === generation) publish(blank("unavailable"))}
   }
   function logout() {
     generation++;
+    discardPending();
     clearTimeout(timer);
     expires = 0;
     publish(blank("signed_out"));
   }
-  return {login,logout,initializeAuth,
-    getAuthSnapshot:()=>current.authenticated && Date.now()>=expires ? blank("signed_out") : current,
+  return {login,logout,initializeAuth,resume,checkExpiry,
+    getAuthSnapshot:()=>current.authenticated && Date.now()>=expires ? {...blank("signed_out"),error:"session_expired"} : current,
     onAuthChange(fn:()=>void){listeners.add(fn);return ()=>listeners.delete(fn)}
   };
 }
