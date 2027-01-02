@@ -1,4 +1,5 @@
 /// <reference types="vite/client" />
+import {runList} from "./run-list.ts";
 import {createSession} from "./session.ts";
 import {createKeylo} from "./keylo.ts";
 import {mountAccount} from "./account.ts";
@@ -131,14 +132,9 @@ function renderAccount(): void {
   }});
 }
 
-function renderUnavailable(region: "evidence" | "environment"): void {
-  const messages = {
-    evidence: ["Run history", "Open the corresponding workspace to view its latest run. Saved history is not connected in this candidate."],
-    environment: ["Readiness checks", "Environment readiness and offline cache have not been measured."],
-  };
-  heading(labels[region], "ForgeLab / Local research");
-  const [title, message] = messages[region];
-  const section = panel(title, message);
+function renderEnvironment(): void {
+  heading(labels.environment, "ForgeLab / Local research");
+  const section = panel("Readiness checks", "Environment readiness and offline cache have not been measured.");
   section.append(link("Open experiment catalog", "#catalog"));
   content.append(section);
 }
@@ -170,7 +166,10 @@ function render(): void {
     content.append(element("p", route.reason), link("Return to catalog", "#catalog"));
   } else if (route.region === "home") renderHome();
   else if (route.region === "account") renderAccount();
-  else renderUnavailable(route.region);
+  else if (route.region === "evidence") {
+    heading(labels.evidence, "ForgeLab / Local research");
+    content.append(runList(experiments, selected));
+  } else renderEnvironment();
 }
 
 function applyTheme(): void {

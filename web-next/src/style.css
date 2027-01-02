@@ -312,3 +312,8 @@ main > p:not(.eyebrow) { margin-block-end: 1rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; }
 }
+
+.run-list select { display: block; width: 100%; min-width: 0; margin-block: .5rem; }
+.run-list li { overflow-wrap: anywhere; }
+.run-list .btn { margin-inline-end: .5rem; }
+.run-list .btn[hidden] { display: none; }
