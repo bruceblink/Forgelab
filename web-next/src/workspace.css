@@ -123,14 +123,6 @@
   .workspace textarea { min-block-size: 43vh; }
   .workspace #output { min-block-size: 14rem; }
 }
-#example-file [data-entries] { border-block-start: 1px solid var(--line); margin-block-start: .5rem; padding-block-start: .5rem; }
-#example-file button[data-generated]::after {
-  content: "Generated";
-  margin-inline-start: .65em;
-  font-size: .75rem;
-  font-weight: 400;
-  color: var(--muted);
-}
 @media (min-width: 74em) {
   .workspace-body { grid-template-columns: minmax(15rem, 20%) minmax(0, 1fr) minmax(18rem, 28%); }
 }

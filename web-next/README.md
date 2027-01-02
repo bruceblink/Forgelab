@@ -69,10 +69,8 @@ python3 -B tests/browser.py --chromium /absolute/path/to/chromium
 
 ### 运行工作区与完整示例
 
-使用 `pnpm build` 和 `pnpm preview` 预览。构建时按现有注册信息验证每个实验的清单和制品，提取标为 source 的 UTF-8 文件，以及各测试目标实际绑定的只读 testmain 入口。项目目录对应实际实验模块，不是整个上游仓库。编译依赖、其他构建配方和用户草稿不作为示例发布。无需在浏览文件时再下载运行包。
+项目树只显示实验模块的原始相对路径。构建时验证实验清单与制品，去掉制品路径的 src/ 前缀，不把测试生成文件列为源码。并发实验按固定来源记录校验原目录，包括 starter/main.go、solution/main.go 和 vendor。多包实验另外保留 report/testdata/expected.txt。
 
-宽屏左侧展开目录，中间显示当前源文件，右侧为 Console。窄屏可收起目录，用 Code 与 Console 切换焦点。编辑时按 Command + Enter 或 Control + Enter 触发原有 Run，仍由原执行器编译、运行和检查。切换文件保留当前草稿。只有标记为 Edit 的文件可以修改，查看其他文件不改变运行目标。未提供断点调试或独立编译入口。
+项目文件只读。并发实验用 Edit run.go 返回运行器允许修改的工作副本，查看源码不替换草稿。Command + Enter 或 Control + Enter 运行当前工作副本，不执行只读文件。其他实验保持只读。
 
-按本页浏览器验证命令使用 `--suite sources`，在两种宽度逐文件对照清单摘要并验证草稿保留。默认完整浏览器测试也包含这项检查。
-
-每个实验以实验名为根，直接列出 go.mod、已有的 go.sum、全部包和测试文件。src/ 是运行包前缀，不是模块子目录。独立的 go test 分组按包展示只读的 main.go（Generated）。这是 go test 生成入口的显示名称，不是新增源文件。点击可查看完整入口与注册清单。切换文件不改变运行目标或可编辑范围。
+使用上面的浏览器命令加 `--suite sources`，在手机和桌面宽度核对各级目录、文件名、内容摘要和草稿保留。
