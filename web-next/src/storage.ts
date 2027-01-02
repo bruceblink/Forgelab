@@ -231,6 +231,14 @@ export function readBrowserWorkspace(digest: string, selection: WorkspaceSelecti
   });
 }
 
+// Count the serialized UTF-8 record, including digest and JSON escaping.
+const terminalByteLimit = 1024 * 1024;
+export class TerminalTooLarge extends RangeError {}
+
+function fitsTerminal(payload: string): boolean {
+  return payload.length <= terminalByteLimit && new TextEncoder().encode(payload).length <= terminalByteLimit;
+}
+
 // Candidate-only journal. Accept only the live adapter's terminal event,
 // never a legacy workspace or a cancellation request without a final result.
 export async function saveTerminal(selection: WorkspaceSelection,
@@ -249,6 +257,7 @@ export async function saveTerminal(selection: WorkspaceSelection,
   // Match the run adapter's byte-for-byte JSON comparison. Snapshot before
   // yielding so a caller cannot change the payload while the database opens.
   const payload = JSON.stringify({digest, event});
+  if (!fitsTerminal(payload)) throw new TerminalTooLarge("Run evidence exceeds 1 MiB");
   return new Promise((resolve, reject) => {
     const open = indexedDB.open("forgelab-web-next-runs", 1);
     let blocked = false;
@@ -292,8 +301,7 @@ export async function readTerminalSummary(selection: WorkspaceSelection, digest:
   const encoder = new TextEncoder();
   if (!runId.trim() || runId.length > 128 || encoder.encode(runId).length > 128) return null;
   const payload = await readKey(runId, true);
-  const limit = 1024 * 1024;
-  if (typeof payload !== "string" || payload.length > limit || encoder.encode(payload).length > limit) return null;
+  if (typeof payload !== "string" || !fitsTerminal(payload)) return null;
   let row: unknown;
   try { row = JSON.parse(payload); } catch { return null; }
   if (!record(row) || row.digest !== digest || !record(row.event)) return null;

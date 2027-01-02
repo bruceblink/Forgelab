@@ -155,6 +155,27 @@ try {
   },catalog.registry);
   assert.deepEqual(pages.sizes,[0,7,10,2]);
   assert.deepEqual(pages.ids,["candidate", ...Array.from({length:18},(_,i)=>"run-"+String(i).padStart(2,"0"))]);
+  const boundary = await page.evaluate(async entries => {
+    const {createWorkspaceSelection} = await import("/web/src/runtime/workspace-selection.mjs");
+    const {saveTerminal, readTerminalSummary} = await import("/storage.js");
+    const selection = createWorkspaceSelection(entries);
+    const b = selection.defaultBinding;
+    const digest = b.manifest_sha256;
+    const runId = "byte-boundary";
+    const event = {contract_version:2, run_id:runId, experiment:b.experiment,
+      revision:b.revision, state:"cancelled", message:"界"};
+    const remaining = 1024 * 1024 - new TextEncoder().encode(JSON.stringify({digest,event})).length;
+    event.message += "x".repeat(remaining);
+    const write = message => saveTerminal(selection, {digest,runId,state:event.state,
+      cancelRequested:true,event:{...event,message}});
+    const failure = await write(event.message+"x").then(()=>"accepted", e=>e.name);
+    if (failure !== "RangeError") return {failure};
+    const saved = await write(event.message);
+    const duplicate = await write(event.message);
+    const summary = await readTerminalSummary(selection,digest,runId);
+    return {failure,saved,duplicate,state:summary?.state};
+  },catalog.registry);
+  assert.deepEqual(boundary,{failure:"RangeError",saved:"saved",duplicate:"duplicate",state:"cancelled"});
   console.log("Chromium",browser.version(),"read-only history and version isolation, atomic terminal replay passed");
 } finally {
   await browser.close();
