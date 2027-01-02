@@ -5,7 +5,7 @@ export type AccessCapabilities = Readonly<{
   admin: boolean;
 }>;
 export type AccessCapability = keyof AccessCapabilities;
-type Provider = "guest" | "keystone" | "auth0";
+type Provider = "guest" | "keylo" | "keystone" | "auth0";
 type SessionStatus = "signed_out" | "checking" | "authenticated" | "unavailable" | "denied";
 
 // Structurally compatible with the existing auth snapshot. No tokens, user
@@ -46,7 +46,7 @@ function validCapabilities(value: AccessCapabilities): boolean {
 // Only a successful, current Keystone snapshot carries server-calculated
 // capabilities. Auth0 identity, role names and plan labels never grant them.
 function displayAccess(state: AccessSnapshot): AccessView {
-  const provider = state.provider === "guest" || state.provider === "keystone" || state.provider === "auth0"
+  const provider = state.provider === "keylo" || state.provider === "guest" || state.provider === "keystone" || state.provider === "auth0"
     ? state.provider : "unknown";
   const base: AccessView = {
     status:"unavailable",provider,username:undefined,plan:undefined,
@@ -55,7 +55,7 @@ function displayAccess(state: AccessSnapshot): AccessView {
   if (state.configured === false && provider === "guest" && state.authenticated === false &&
     state.status === undefined && state.error === undefined) return {...base,status:"local"};
   if (state.configured !== true || provider === "guest" || provider === "unknown") return base;
-  if (provider === "keystone") {
+  if (provider === "keystone" || provider === "keylo") {
     if (state.status === "checking" || state.status === "signed_out" ||
       state.status === "unavailable" || state.status === "denied") return {...base,status:state.status};
     if (state.status !== "authenticated") return base;

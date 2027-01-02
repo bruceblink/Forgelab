@@ -1,3 +1,6 @@
+/// <reference types="vite/client" />
+import {createKeylo} from "./keylo.ts";
+import {mountAccount} from "./account.ts";
 import "./style.css";
 import tokens from "./tokens.json";
 import raw from "./catalog.generated.json";
@@ -5,6 +8,7 @@ import {createCatalog} from "./catalog.ts";
 import {parseRoute, workspaceHref, type Experiment, type Region} from "./model.ts";
 import {createWorkspaceView} from "./workspace-view.ts";
 
+const identity = createKeylo(import.meta.env.VITE_KEYLO_ISSUER, import.meta.env.VITE_KEYLO_CLIENT_ID);
 const experiments: readonly Experiment[] = raw;
 const catalog = createCatalog(experiments);
 const content = document.querySelector<HTMLElement>("#content")!;
@@ -89,11 +93,18 @@ function renderHome(): void {
   content.append(section);
 }
 
-function renderUnavailable(region: "evidence" | "environment" | "account"): void {
+let disposeAccount: (() => void) | undefined;
+function renderAccount(): void {
+  heading(labels.account, "ForgeLab / Account");
+  const section = panel("Identity and permissions", "Public labs run locally. Signing in does not upload your drafts.");
+  content.append(section);
+  disposeAccount = mountAccount(section, identity);
+}
+
+function renderUnavailable(region: "evidence" | "environment"): void {
   const messages = {
     evidence: ["Run history", "Open the corresponding workspace to view its latest run. Saved history is not connected in this candidate."],
     environment: ["Readiness checks", "Environment readiness and offline cache have not been measured."],
-    account: ["Identity and permissions", "No identity provider or entitlement has been queried. Administrator actions are unavailable."]
   };
   heading(labels[region], "ForgeLab / Local research");
   const [title, message] = messages[region];
@@ -103,6 +114,8 @@ function renderUnavailable(region: "evidence" | "environment" | "account"): void
 }
 
 function render(): void {
+  disposeAccount?.();
+  disposeAccount = undefined;
   workspace.unmount();
   const route = parseRoute(location.hash, experiments);
   if (route.region === "workspace" && route.experiment) selected = route.experiment;
@@ -125,6 +138,7 @@ function render(): void {
     heading("Choose an experiment", "ForgeLab / Route unavailable");
     content.append(element("p", route.reason), link("Return to catalog", "#catalog"));
   } else if (route.region === "home") renderHome();
+  else if (route.region === "account") renderAccount();
   else renderUnavailable(route.region);
 }
 
@@ -199,5 +213,7 @@ document.querySelector("#skip")!.addEventListener("click", event => {
   event.preventDefault();
   content.querySelector("h1")?.focus();
 });
+void identity.initializeAuth();
+acceptedHash = location.hash;
 applyTheme();
 render();
