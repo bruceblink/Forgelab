@@ -1,7 +1,9 @@
-declare const __EXAMPLE_FILES__: Record<string, {path:string; entry:boolean; text:string}[]>;
+type Source = {path:string; text:string};
+type Main = Source & {pkg:string; dir:string; tests:string[]};
+declare const __EXAMPLE_FILES__: Record<string, {files:(Source & {entry:boolean})[]; mains:Main[]}>;
 
 export function mountProject(root:HTMLElement, digest:string, editable?:string) {
-  const files = __EXAMPLE_FILES__[digest];
+  const {files, mains} = __EXAMPLE_FILES__[digest];
   const project = root.querySelector<HTMLDetailsElement>("#project-files")!;
   const tree = root.querySelector<HTMLElement>("#example-file")!;
   const edit = root.querySelector<HTMLElement>(".workspace-editor")!;
@@ -14,16 +16,22 @@ export function mountProject(root:HTMLElement, digest:string, editable?:string) 
   const positions = new Map<string,number>();
   const scroll = read.querySelector("pre")!;
   let current = "";
-  function show(file:typeof files[number], focus:boolean) {
+  function show(file:Source, focus:boolean) {
     if (current && current !== editable) positions.set(current, scroll.scrollTop);
     current = file.path;
+    const related = mains.findIndex(m => current.slice(0, current.lastIndexOf("/")) === m.dir);
+    if (related >= 0 && related !== target.selectedIndex) {
+      target.selectedIndex = related;
+      displayEntry();
+    }
     for (const button of tree.querySelectorAll("button")) {
       button.setAttribute("aria-current", String(button.dataset.path === current));
     }
     edit.hidden = current !== editable;
     read.hidden = !edit.hidden;
     if (edit.hidden) {
-      pathLabel.textContent = current;
+      const generated = mains.find(m => m.path === current);
+      pathLabel.textContent = generated ? generated.dir + " · generated test main()" : current;
       const lines = file.text.split("\n");
       const content = document.createDocumentFragment();
       for (const [index, line] of lines.entries()) {
@@ -68,9 +76,33 @@ export function mountProject(root:HTMLElement, digest:string, editable?:string) 
     button.onclick = () => show(file, true);
     parent.append(button);
   }
+  const target = root.querySelector<HTMLSelectElement>("#entry-target")!;
+  const controls = root.querySelector<HTMLButtonElement>("#entry-tests")!;
+  for (const main of mains) target.add(new Option(main.dir, main.pkg));
+  const selected = () => mains[target.selectedIndex];
+  function displayEntry() {
+    const main = selected();
+    const start = main.text.search(/^func main\(\) \{/m);
+    root.querySelector("#entry-main")!.textContent = main.text.slice(start).trimEnd();
+    controls.disabled = !main.tests.length;
+  }
+  target.onchange = () => {
+    displayEntry();
+    if (mains.some(m => m.path === current)) show(selected(), false);
+  };
+  root.querySelector<HTMLButtonElement>("#entry-full")!.onclick = () => {
+    show(selected(), true);
+    scroll.focus();
+  };
+  controls.onclick = () => {
+    const file = files.find(f => f.path === selected().tests[0]);
+    if (file) { show(file, true); scroll.focus(); }
+  };
   const initial = files.find(f => f.path === editable) ??
     files.find(f => f.entry) ??
     files.find(f => f.path.endsWith(".go") && !f.path.endsWith("_test.go")) ?? files[0];
+  target.selectedIndex = Math.max(0, mains.findIndex(m => initial.path.startsWith(m.dir + "/")));
+  displayEntry();
   show(initial, false);
   // Scroll only the explorer, never the page or the user's editor.
   function revealCurrent() {
