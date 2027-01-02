@@ -83,7 +83,7 @@
 .workspace-guide { border-inline-start: 0; border-block-start: 1px solid var(--line); }
 .workspace #project-files, #example-file details { min-inline-size: 0; margin: 0; border: 0; }
 #project-files { background: var(--paper); padding: .6rem; border-inline-end: 1px solid var(--line); }
-#project-files > summary { font-size: .875rem; padding-inline: .4rem; }
+#project-files > summary { overflow-wrap: anywhere; font-size: .875rem; padding-inline: .4rem; }
 #example-file { max-block-size: 58vh; overflow: auto; }
 #example-file details { padding-inline-start: .6rem; border-inline-start: 1px solid var(--line); }
 #example-file button, #example-file summary {
@@ -123,11 +123,14 @@
   .workspace textarea { min-block-size: 43vh; }
   .workspace #output { min-block-size: 14rem; }
 }
-.entry-strip { padding: .75rem 1rem; border-block-start: 1px solid var(--line); }
-.entry-strip .workspace-field { flex: 1 1 15rem; }
-.entry-strip select { inline-size: 100%; min-inline-size: 0; }
-.entry-strip .muted { font-size: .8125rem; margin-block-start: .35rem; }
-.workspace #entry-main { margin-block: .55rem 0; padding: .6rem .8rem; tab-size: 2; font-size: .8125rem; }
+#example-file [data-entries] { border-block-start: 1px solid var(--line); margin-block-start: .5rem; padding-block-start: .5rem; }
+#example-file button[data-generated]::after {
+  content: "Generated";
+  margin-inline-start: .65em;
+  font-size: .75rem;
+  font-weight: 400;
+  color: var(--muted);
+}
 @media (min-width: 74em) {
   .workspace-body { grid-template-columns: minmax(15rem, 20%) minmax(0, 1fr) minmax(18rem, 28%); }
 }

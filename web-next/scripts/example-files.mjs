@@ -18,7 +18,7 @@ export async function exampleFiles(reference) {
     }
     const verified = await verifyArtifact(candidate, chunks);
     const files = verified.files.filter(f => f.role === "source");
-    if (!files.length || binding.editable_files.some(path => !files.some(f => f.path === path))) {
+    if (!files.some(f => f.path === "src/go.mod") || files.some(f => !f.path.startsWith("src/")) || binding.editable_files.some(path => !files.some(f => f.path === path))) {
       throw Error("Incomplete example: " + binding.experiment);
     }
     const entry = candidate.manifest.packages.find(p => p.import_path === binding.targets.at(-1))?.go_files[0];
@@ -29,9 +29,9 @@ export async function exampleFiles(reference) {
       const text = decoder.decode(verified.readFile(path));
       if (!/^func main\(\) \{/m.test(text)) throw Error("Missing generated main function");
       const pkg = candidate.manifest.packages.find(p => p.import_path === target.package);
-      return {path, text, pkg:target.package, dir:pkg.dir, tests:[...pkg.test_files,...pkg.xtest_files]};
+      return {path, text, dir:pkg.dir};
     });
-    result[binding.manifest_sha256] = {mains, files:files.map(({path}) => ({
+    result[binding.manifest_sha256] = {projectName:binding.experiment, mains, files:files.map(({path}) => ({
       path, entry:path === entry, text:decoder.decode(verified.readFile(path))
     }))};
   }
