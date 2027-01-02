@@ -308,6 +308,7 @@ export async function readTerminalSummary(selection: WorkspaceSelection, digest:
 }
 
 type TerminalPage = {
+  scanned: number;
   rows: NonNullable<Awaited<ReturnType<typeof readTerminalSummary>>>[];
   next?: () => Promise<TerminalPage>;
 };
@@ -327,7 +328,7 @@ export function readTerminalPage(selection: WorkspaceSelection, digest: string):
       const summary = await readTerminalSummary(selection, digest, key);
       if (summary) rows.push(summary);
     }
-    return keys.length > 10 ? {rows, next: () => page(keys[9])} : {rows};
+    return {rows, scanned: Math.min(keys.length, 10), next: keys.length > 10 ? () => page(keys[9]) : undefined};
   }
   return page();
 }
