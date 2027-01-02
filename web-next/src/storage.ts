@@ -1,5 +1,4 @@
-// Read-only adapter for the existing v2 workspace records. Storage and product
-// wiring are supplied by the caller. This module cannot save, migrate or run.
+// Legacy v2 workspaces stay read-only. Explicit writes target only the separate candidate journal.
 export type WorkspaceBinding = Readonly<{
   experiment: string;
   revision: string;
@@ -187,9 +186,9 @@ export async function readWorkspace(digest: string, selection: WorkspaceSelectio
 
 // Open the original product only at its known schema. An absent database
 // would be created by open(), so abort that upgrade before it can commit.
-function readOriginalKey(key: string): Promise<unknown> {
+function readKey(key: string, journal = false): Promise<unknown> {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open("forgelab", 1);
+    const open = indexedDB.open(journal ? "forgelab-web-next-runs" : "forgelab", 1);
     let missing = false, blocked = false;
     open.onupgradeneeded = event => {
       missing = event.oldVersion === 0;
@@ -207,8 +206,9 @@ function readOriginalKey(key: string): Promise<unknown> {
       const db = open.result;
       try {
         if (blocked) return;
-        const tx = db.transaction("workspace", "readonly");
-        const request = tx.objectStore("workspace").get(key);
+        const name = journal ? "terminals" : "workspace";
+        const tx = db.transaction(name, "readonly");
+        const request = tx.objectStore(name).get(key);
         tx.oncomplete = () => resolve(request.result);
         tx.onabort = () => reject(tx.error ?? Error("Workspace read aborted"));
       } catch (error) {
@@ -222,7 +222,7 @@ function readOriginalKey(key: string): Promise<unknown> {
 
 export function readBrowserWorkspace(digest: string, selection: WorkspaceSelection): Promise<WorkspaceRead> {
   return readWorkspace(digest, selection, {
-    readPrimary: readOriginalKey,
+    readPrimary: key => readKey(key),
     readLocal: key => localStorage.getItem(key),
   });
 }
@@ -278,4 +278,27 @@ export async function saveTerminal(selection: WorkspaceSelection,
       }
     };
   });
+}
+
+// Read just one candidate key. Bound parsing, not the browser's initial clone.
+// Never return stored messages, logs or executable data. Missing or unusable
+// records have no summary; storage failures propagate separately.
+export async function readTerminalSummary(selection: WorkspaceSelection, digest: string, runId: string) {
+  const binding = selection.resolve(digest);
+  const encoder = new TextEncoder();
+  if (!runId.trim() || runId.length > 128 || encoder.encode(runId).length > 128) return null;
+  const payload = await readKey(runId, true);
+  const limit = 1024 * 1024;
+  if (typeof payload !== "string" || payload.length > limit || encoder.encode(payload).length > limit) return null;
+  let row: unknown;
+  try { row = JSON.parse(payload); } catch { return null; }
+  if (!record(row) || row.digest !== digest || !record(row.event)) return null;
+  const event = row.event;
+  if (event.contract_version !== 2 || event.run_id !== runId || event.experiment !== binding.experiment ||
+      event.revision !== binding.revision || typeof event.message !== "string" ||
+      (event.state !== "succeeded" && event.state !== "cancelled" && event.state !== "failed" && event.state !== "timeout") ||
+      (event.result !== undefined && (!record(event.result) ||
+        (event.result.manifest_sha256 !== undefined && event.result.manifest_sha256 !== digest))) ||
+      (event.state === "succeeded" && !storedRun(event, binding))) return null;
+  return {runId, state: event.state, trust: "display-only"} as const;
 }

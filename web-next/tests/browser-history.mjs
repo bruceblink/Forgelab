@@ -64,6 +64,15 @@ try {
   }, catalog.registry);
   assert.deepEqual(result, ["missing",false,"primary",1,"display-only",
     ["invalid-pending","unrecognized-history"],"unavailable",0,true,"{"]);
+  const inspect = () => page.evaluate(async entries => {
+    const {createWorkspaceSelection} = await import("/web/src/runtime/workspace-selection.mjs");
+    const {readTerminalSummary} = await import("/storage.js");
+    const selection = createWorkspaceSelection(entries);
+    const read = id => readTerminalSummary(selection, selection.defaultBinding.manifest_sha256, id);
+    return Promise.all(["candidate","wrong","broken","large","foreign"].map(read));
+  },catalog.registry);
+  assert.deepEqual(await inspect(), Array(5).fill(null));
+  assert.equal(await page.evaluate(async () => (await indexedDB.databases()).some(d => d.name === "forgelab-web-next-runs")),false);
   const outcomes = await page.evaluate(async entries => {
     const {createWorkspaceSelection} = await import("/web/src/runtime/workspace-selection.mjs");
     const {saveTerminal} = await import("/storage.js");
@@ -104,6 +113,23 @@ try {
   assert.equal(rows[0].event.run_id,"candidate");
   assert.equal(rows[0].event.state,"cancelled");
   assert.equal(rows[0].event.message,"Stopped");
+  await page.evaluate(row => new Promise((resolve,reject) => {
+    const req = indexedDB.open("forgelab-web-next-runs",1);
+    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      const tx = db.transaction("terminals","readwrite");
+      const store = tx.objectStore("terminals");
+      store.put(JSON.stringify(row),"wrong");
+      store.put("{","broken");
+      store.put(JSON.stringify({...row,event:{...row.event,run_id:"large",message:"字".repeat(400000)}}),"large");
+      store.put(JSON.stringify({...row,digest:"other",event:{...row.event,run_id:"foreign"}}),"foreign");
+      tx.oncomplete = () => resolve();
+      tx.onabort = () => reject(tx.error);
+      db.close();
+    };
+  }),rows[0]);
+  assert.deepEqual(await inspect(),[{runId:"candidate",state:"cancelled",trust:"display-only"},null,null,null,null]);
   console.log("Chromium",browser.version(),"read-only history and version isolation, atomic terminal replay passed");
 } finally {
   await browser.close();
