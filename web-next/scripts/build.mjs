@@ -1,3 +1,5 @@
+import {build} from "vite";
+import {exampleFiles} from "./example-files.mjs";
 import {spawnSync} from "node:child_process";
 import {lstat, realpath} from "node:fs/promises";
 import {isAbsolute, relative, resolve, sep} from "node:path";
@@ -34,7 +36,7 @@ const inventory = await verifyStaticSite(reference);
 console.log("Verified reference static site:", inventory.file_count, "files");
 run(process.execPath, ["scripts/read-catalog.mjs"]);
 run("pnpm", ["exec", "tsc", "--noEmit"]);
-run("pnpm", ["exec", "vite", "build"]);
+await build({root, define:{__EXAMPLE_FILES__:JSON.stringify(await exampleFiles(reference))}});
 await copyReferenceAssets(reference, output, inventory.files);
 const candidate = await verifyStaticSite(output);
 console.log("Verified candidate static site:", candidate.file_count, "files;", candidate.worker);
