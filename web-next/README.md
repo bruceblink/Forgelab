@@ -75,4 +75,4 @@ python3 -B tests/browser.py --chromium /absolute/path/to/chromium
 
 按本页浏览器验证命令使用 `--suite sources`，在两种宽度逐文件对照清单摘要并验证草稿保留。默认完整浏览器测试也包含这项检查。
 
-入口栏直接显示 go test 生成的 main()。多测试包可分别查看入口、完整注册清单和相应测试文件。包选择只影响浏览，不修改 Run 的目标或可编辑范围。
+每个实验以实验名为根，直接列出 go.mod、已有的 go.sum、全部包和测试文件。src/ 是运行包前缀，不是模块子目录。独立的 go test 分组按包展示只读的 main.go（Generated）。这是 go test 生成入口的显示名称，不是新增源文件。点击可查看完整入口与注册清单。切换文件不改变运行目标或可编辑范围。
