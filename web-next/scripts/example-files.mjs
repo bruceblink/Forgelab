@@ -1,10 +1,15 @@
+import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
 import {join} from "node:path";
 import {catalog} from "../../web/src/runtime/product.mjs";
 import {verifyBinding, verifyArtifact} from "../../runner/contract/validation.mjs";
 
-// Project only the registered module's source files. No dependency archives,
-// unrelated build recipes, private drafts or additional runtime fetches.
+async function original(root, path, sha256) {
+  const bytes = await readFile(new URL("../../" + root + "/" + path, import.meta.url));
+  if (createHash("sha256").update(bytes).digest("hex") !== sha256) throw Error("Source mismatch: " + path);
+  return {path:"src/" + path, text:new TextDecoder("utf-8", {fatal:true}).decode(bytes)};
+}
+
 export async function exampleFiles(reference) {
   const result = {};
   const decoder = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true});
@@ -22,18 +27,20 @@ export async function exampleFiles(reference) {
       throw Error("Incomplete example: " + binding.experiment);
     }
     const entry = candidate.manifest.packages.find(p => p.import_path === binding.targets.at(-1))?.go_files[0];
-    const mains = candidate.manifest.test_targets.map(target => {
-      const unit = candidate.manifest.compile_units.find(u => u.id === target.main_unit);
-      if (unit?.kind !== "testmain" || unit.files.length !== 1) throw Error("Missing test entry");
-      const path = unit.files[0];
-      const text = decoder.decode(verified.readFile(path));
-      if (!/^func main\(\) \{/m.test(text)) throw Error("Missing generated main function");
-      const pkg = candidate.manifest.packages.find(p => p.import_path === target.package);
-      return {path, text, dir:pkg.dir};
-    });
-    result[binding.manifest_sha256] = {projectName:binding.experiment, mains, files:files.map(({path}) => ({
+    let source = files.map(({path}) => ({
       path, entry:path === entry, text:decoder.decode(verified.readFile(path))
-    }))};
+    }));
+    // The runner transforms starter/main.go into a library. Browse the original
+    // module rather than mixing that library and generated test mains into it.
+    if (binding.experiment === "go-errgroup-cancellation") {
+      const audit = JSON.parse(await readFile(new URL("../../docs/audits/g2-errgroup-input-20261209.json", import.meta.url), "utf8"));
+      source = await Promise.all(audit.origin_files.map(f =>
+        original("experiments/go-errgroup-cancellation", f.path, f.sha256)));
+    } else if (binding.experiment === "g3-real-module-reference") {
+      source.push(await original("runner/contract/fixtures/real-go-module", "report/testdata/expected.txt",
+        "cac911bd53569f3b509914583ceb9b75ecee11aaff242a32297e490b9f39db61"));
+    }
+    result[binding.manifest_sha256] = {projectName:binding.experiment, files:source};
   }
   return result;
 }

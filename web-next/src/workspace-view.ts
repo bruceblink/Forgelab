@@ -261,7 +261,7 @@ class WorkspaceView {
     const source = this.store.get(target).source;
     if (source !== undefined && (!source.trim() || new TextEncoder().encode(source).byteLength > 65536)) {
       const editor = this.get<HTMLTextAreaElement>("#source");
-      this.get<HTMLButtonElement>("#example-file button[data-editable]")?.click();
+      this.get<HTMLButtonElement>("#view-code")?.click();
       editor?.setAttribute("aria-invalid", "true");
       this.message("Source must contain code and fit within 65,536 UTF-8 bytes.", true);
       editor?.focus();
@@ -392,14 +392,14 @@ class WorkspaceView {
     }
     const path = workspaces.resolve(row.digest).editable_files[0];
     editor.innerHTML = `
-      <div class="workspace-editor-heading"><div><h2></h2><p class="data muted"></p></div><span class="workspace-tag">Authorized source</span></div>
+      <div class="workspace-editor-heading"><div><h2></h2><p class="data muted"></p></div><span class="workspace-tag">Run workspace</span></div>
       <div class="workspace-actions"><button class="btn" id="starter" type="button">Load starter</button>
       <button class="btn" id="solution" type="button">Load reference</button><button class="btn" id="reset" type="button">Reset code</button>
       <button class="btn" id="save-draft" type="button">Save draft</button></div>
       <p class="muted" id="draft-status" role="status"></p>
       <label for="source" class="workspace-source-label">Go source · ⌘ / Ctrl + Enter to run</label>
       <textarea id="source" rows="17" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="source-help workspace-message"></textarea>
-      <p id="source-help" class="muted">Only this file can be replaced. Save explicitly in this browser. Reset changes only this tab until saved.</p>`;
+      <p id="source-help" class="muted">Run uses this working copy of starter/main.go. Project files stay read only. Save explicitly in this browser. Reset changes only this tab until saved.</p>`;
     editor.querySelector("h2")!.textContent = path.split("/").at(-1) ?? path;
     editor.querySelector(".data")!.textContent = path.replace(/^src\//, "");
     const source = this.get<HTMLTextAreaElement>("#source")!;
