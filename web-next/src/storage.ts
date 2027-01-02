@@ -187,6 +187,10 @@ export async function readWorkspace(digest: string, selection: WorkspaceSelectio
 // Open the original product only at its known schema. An absent database
 // would be created by open(), so abort that upgrade before it can commit.
 function readKey(key: string, journal = false): Promise<unknown> {
+  return readOnly(journal, store => store.get(key));
+}
+
+function readOnly<T>(journal: boolean, requestFor: (store: IDBObjectStore) => IDBRequest<T>): Promise<T | undefined> {
   return new Promise((resolve, reject) => {
     const open = indexedDB.open(journal ? "forgelab-web-next-runs" : "forgelab", 1);
     let missing = false, blocked = false;
@@ -208,7 +212,7 @@ function readKey(key: string, journal = false): Promise<unknown> {
         if (blocked) return;
         const name = journal ? "terminals" : "workspace";
         const tx = db.transaction(name, "readonly");
-        const request = tx.objectStore(name).get(key);
+        const request = requestFor(tx.objectStore(name));
         tx.oncomplete = () => resolve(request.result);
         tx.onabort = () => reject(tx.error ?? Error("Workspace read aborted"));
       } catch (error) {
@@ -301,4 +305,29 @@ export async function readTerminalSummary(selection: WorkspaceSelection, digest:
         (event.result.manifest_sha256 !== undefined && event.result.manifest_sha256 !== digest))) ||
       (event.state === "succeeded" && !storedRun(event, binding))) return null;
   return {runId, state: event.state, trust: "display-only"} as const;
+}
+
+type TerminalPage = {
+  rows: NonNullable<Awaited<ReturnType<typeof readTerminalSummary>>>[];
+  next?: () => Promise<TerminalPage>;
+};
+
+// Browse by key, not by time. Keep the continuation bound to the original
+// experiment. Even an empty page can have a successor after rejected rows.
+export function readTerminalPage(selection: WorkspaceSelection, digest: string): Promise<TerminalPage> {
+  selection.resolve(digest);
+  async function page(after?: IDBValidKey): Promise<TerminalPage> {
+    const range = after === undefined ? undefined : IDBKeyRange.lowerBound(after, true);
+    const keys = await readOnly(true, store => store.getAllKeys(range, 11)) ?? [];
+    const rows: TerminalPage["rows"] = [];
+    // Read sequentially so large cloned values need not coexist. Each read
+    // validates identity again; this is not a cross-tab snapshot.
+    for (const key of keys.slice(0, 10)) {
+      if (typeof key !== "string") continue;
+      const summary = await readTerminalSummary(selection, digest, key);
+      if (summary) rows.push(summary);
+    }
+    return keys.length > 10 ? {rows, next: () => page(keys[9])} : {rows};
+  }
+  return page();
 }
