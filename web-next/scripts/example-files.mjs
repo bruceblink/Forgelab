@@ -34,8 +34,13 @@ export async function exampleFiles(reference) {
     // module rather than mixing that library and generated test mains into it.
     if (binding.experiment === "go-errgroup-cancellation") {
       const audit = JSON.parse(await readFile(new URL("../../docs/audits/g2-errgroup-input-20261209.json", import.meta.url), "utf8"));
-      source = await Promise.all(audit.origin_files.map(f =>
-        original("experiments/go-errgroup-cancellation", f.path, f.sha256)));
+      const root = "experiments/go-errgroup-cancellation";
+      source = await Promise.all(audit.origin_files.map(async f => {
+        const file = await original(root, f.path, f.sha256);
+        // Only the teaching copy changes names. Never change the G2 inputs.
+        file.path = file.path.replace(/^src\/(starter|solution)\/main(_test)?\.go$/, "src/$1/task_cancellation$2.go");
+        return file;
+      }));
     } else if (binding.experiment === "g3-real-module-reference") {
       source.push(await original("runner/contract/fixtures/real-go-module", "report/testdata/expected.txt",
         "cac911bd53569f3b509914583ceb9b75ecee11aaff242a32297e490b9f39db61"));
