@@ -1,3 +1,4 @@
+import {mountProject} from "./example-tree.ts";
 import {saveTerminal} from "./storage.ts";
 import {draftStorage} from "./drafts.ts";
 import {catalog, workspaces, supervisor} from "../../web/src/runtime/product.mjs";
@@ -260,6 +261,7 @@ class WorkspaceView {
     const source = this.store.get(target).source;
     if (source !== undefined && (!source.trim() || new TextEncoder().encode(source).byteLength > 65536)) {
       const editor = this.get<HTMLTextAreaElement>("#source");
+      this.get<HTMLButtonElement>("#example-file button[data-editable]")?.click();
       editor?.setAttribute("aria-invalid", "true");
       this.message("Source must contain code and fit within 65,536 UTF-8 bytes.", true);
       editor?.focus();
@@ -297,20 +299,25 @@ class WorkspaceView {
       <h1 tabindex="-1"></h1><p class="workspace-meta muted"></p><p class="workspace-description"></p>
       <div class="workspace-surface">
         <div class="workspace-toolbar">
-          <div class="workspace-actions"><button id="run" class="btn primary" type="button">Run</button>
-            <button id="stop" class="btn" type="button">Stop</button></div>
+          <div class="workspace-actions"><button id="run" class="btn primary" type="button" title="Compile and run (⌘/Ctrl + Enter)" aria-keyshortcuts="Control+Enter Meta+Enter">Run</button>
+            <button id="stop" class="btn" type="button">Stop</button>
+            <button class="btn" id="view-code" type="button">Code</button>
+            <button class="btn" id="view-output" type="button">Console</button></div>
           <label class="workspace-field">Experiment <select id="workspace-select"></select></label>
           <label class="workspace-field">Timeout (ms) <input id="timeout" type="number" min="1000" step="1" required></label>
         </div>
-        <div class="workspace-body"><section class="workspace-editor" aria-label="Source workspace"></section>
-          <aside class="workspace-guide"><p class="eyebrow">Experiment guide</p><h2>Source &amp; scope</h2>
-            <p class="guide-description"></p><details><summary>Registered identity</summary><dl class="identity-facts"></dl></details>
-            <details><summary>Run constraints</summary><p class="guide-limits"></p></details></aside></div>
-        <p id="workspace-message" role="status" aria-live="polite" class="muted"></p>
+        <div class="workspace-body">
+          <details id="project-files"><summary>Project files</summary><nav id="example-file" aria-label="Project files"></nav></details>
+          <section class="workspace-editor" tabindex="-1" aria-label="Source workspace"></section>
+          <section class="example-reader" hidden aria-label="Example source">
+            <div class="workspace-editor-heading"><h2 class="data"></h2><span class="workspace-tag">Read only</span></div>
+            <pre tabindex="0" aria-label="Read-only source"><code id="example-code"></code></pre>
+          </section>
         <section class="workspace-evidence" aria-label="Run evidence"><div class="workspace-status">
-          <h2>Run evidence</h2><span id="state" data-state="idle" role="status" aria-live="polite">idle</span>
+          <h2 tabindex="-1" id="console-title">Console</h2><span id="state" data-state="idle" role="status" aria-live="polite">idle</span>
           <p id="phase" role="status" aria-live="polite">Ready to run</p><p id="run-summary" class="muted"></p>
           <p id="evidence-context" class="muted"></p></div>
+          <p id="workspace-message" role="status" aria-live="polite" class="muted"></p>
           <h3>Process output</h3><pre id="output" tabindex="0" aria-label="Process output"></pre>
           <p id="save-run-help" class="muted">Includes process output. Check for private data before saving locally.</p>
           <button class="btn" id="save-run" type="button" aria-describedby="save-run-help" disabled>Save run evidence</button>
@@ -319,6 +326,10 @@ class WorkspaceView {
           <details><summary>Diagnostics</summary><dl id="diagnostics"></dl></details>
           <details><summary>Raw terminal event</summary><pre id="result" tabindex="0" aria-label="Raw terminal event"></pre></details>
         </section>
+        </div>
+        <aside class="workspace-guide"><p class="eyebrow">Experiment guide</p><h2>Source &amp; scope</h2>
+            <p class="guide-description"></p><details><summary>Registered identity</summary><dl class="identity-facts"></dl></details>
+            <details><summary>Run constraints</summary><p class="guide-limits"></p></details></aside>
       </div>
       <dialog id="workspace-confirm" aria-labelledby="confirm-title" aria-describedby="confirm-description">
         <form method="dialog"><h2 id="confirm-title"></h2><p id="confirm-description"></p>
@@ -350,7 +361,24 @@ class WorkspaceView {
     this.get<HTMLButtonElement>("#save-run")!.onclick = () => void this.saveRun();
     this.get<HTMLButtonElement>("#run")!.onclick = () => void this.run();
     this.get<HTMLButtonElement>("#stop")!.onclick = () => { if (this.adapter.cancel()) this.message("Stop requested. Waiting for cleanup and terminal evidence."); this.controls(); };
+    this.get<HTMLButtonElement>("#view-output")!.onclick = () => {
+      this.get<HTMLElement>("#console-title")!.focus();
+    };
+    this.get<HTMLButtonElement>("#view-code")!.onclick = () => {
+      const current = this.get<HTMLElement>(".workspace-editor:not([hidden]), .example-reader:not([hidden]) pre")!;
+      const input = current.querySelector<HTMLTextAreaElement>("textarea:enabled");
+      (input ?? current).focus();
+    };
+    this.root.onkeydown = event => {
+      if (event.key === "Enter" && (event.ctrlKey || event.metaKey) && !event.isComposing &&
+          !event.repeat && !this.root?.querySelector("dialog[open]") &&
+          (event.target as Element).closest(".workspace-editor, .example-reader")) {
+        event.preventDefault();
+        this.get<HTMLButtonElement>("#run")?.click();
+      }
+    };
     this.mountEditor(row, editable);
+    mountProject(this.root, row.digest, binding.editable_files[0]);
     this.paint(this.store.get(row.digest).terminal);
     this.controls();
     return this.root;
@@ -359,7 +387,7 @@ class WorkspaceView {
   private mountEditor(row:Experiment, editable:boolean):void {
     const editor = this.get<HTMLElement>(".workspace-editor")!;
     if (!editable) {
-      editor.append(node("h2", "Fixed module"), node("p", "This registered experiment does not authorize source edits.", "muted"));
+      this.get<HTMLElement>(".example-reader")!.append(node("p", "This registered experiment does not authorize source edits.", "muted"));
       return;
     }
     const path = workspaces.resolve(row.digest).editable_files[0];
@@ -369,7 +397,7 @@ class WorkspaceView {
       <button class="btn" id="solution" type="button">Load reference</button><button class="btn" id="reset" type="button">Reset code</button>
       <button class="btn" id="save-draft" type="button">Save draft</button></div>
       <p class="muted" id="draft-status" role="status"></p>
-      <label for="source" class="workspace-source-label">Go source</label>
+      <label for="source" class="workspace-source-label">Go source · ⌘ / Ctrl + Enter to run</label>
       <textarea id="source" rows="17" spellcheck="false" autocapitalize="off" autocorrect="off" wrap="off" aria-describedby="source-help workspace-message"></textarea>
       <p id="source-help" class="muted">Only this file can be replaced. Save explicitly in this browser. Reset changes only this tab until saved.</p>`;
     editor.querySelector("h2")!.textContent = path.split("/").at(-1) ?? path;

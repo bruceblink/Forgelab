@@ -13,6 +13,7 @@ from playwright.sync_api import sync_playwright
 
 from browser_layout import verify_layout
 from browser_runs import verify_runs
+from browser_sources import verify_sources
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -75,7 +76,7 @@ def catalog():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--chromium", required=True)
-    parser.add_argument("--suite", choices=("layout", "runs", "all"), default="all")
+    parser.add_argument("--suite", choices=("layout", "runs", "sources", "all"), default="all")
     args = parser.parse_args()
     require(version("playwright") == "1.65.2", "Playwright 1.65.2 is required")
     evidence = ROOT / "evidence"
@@ -110,6 +111,10 @@ def main():
 
             rows = catalog()
             result = {"playwright":version("playwright"), "chromium":browser.version, "headless":True}
+            if args.suite in ("sources", "all"):
+                page = fresh_page()
+                result["sources"] = verify_sources(page, base, rows, ROOT / "dist", require)
+                page.context.close()
             if args.suite in ("layout", "all"):
                 page = fresh_page()
                 result["layout"] = verify_layout(page, base, rows, evidence, require)

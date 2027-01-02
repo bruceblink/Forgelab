@@ -16,7 +16,7 @@
 .workspace-field select { max-inline-size: min(25rem, 100%); color: var(--ink); }
 .workspace-field input { inline-size: 8rem; color: var(--ink); }
 .workspace .btn:disabled { opacity: .55; cursor: not-allowed; }
-.workspace-body { display: grid; grid-template-columns: minmax(0, 3.7fr) minmax(13rem, 1fr); }
+.workspace-body { display: grid; }
 .workspace-editor, .workspace-guide, .workspace-evidence { min-inline-size: 0; padding: clamp(.85rem, 1.6vw, 1.25rem); }
 .workspace-editor-heading { justify-content: space-between; align-items: start; flex-wrap: wrap; margin-block-end: .85rem; }
 .workspace-editor-heading h2, .workspace-guide h2 { font-size: 1rem; }
@@ -70,7 +70,6 @@
 .workspace dialog p { margin-block: .6rem 1rem; }
 .workspace dialog .workspace-actions { justify-content: end; }
 @media (max-width: 58em) {
-  .workspace-body { grid-template-columns: minmax(0, 1fr); }
   .workspace-guide { border-inline-start: 0; border-block-start: 1px solid var(--line); }
 }
 @media (max-width: 35em) {
@@ -78,4 +77,49 @@
   .workspace-toolbar > *, .workspace-field select, .workspace-field input { inline-size: 100%; max-inline-size: 100%; }
   .workspace-actions .btn { flex: 1 1 auto; }
   .workspace textarea { font-size: 1rem; }
+}
+
+.workspace-body { grid-template-columns: minmax(12rem, 23%) minmax(0, 1fr); border-block-start: 1px solid var(--line); }
+.workspace-guide { border-inline-start: 0; border-block-start: 1px solid var(--line); }
+.workspace #project-files, #example-file details { min-inline-size: 0; margin: 0; border: 0; }
+#project-files { background: var(--paper); padding: .6rem; border-inline-end: 1px solid var(--line); }
+#project-files > summary { font-size: .875rem; padding-inline: .4rem; }
+#example-file { max-block-size: 58vh; overflow: auto; }
+#example-file details { padding-inline-start: .6rem; border-inline-start: 1px solid var(--line); }
+#example-file button, #example-file summary {
+  display: block; inline-size: 100%; padding: .45rem .35rem; color: var(--ink);
+  min-block-size: 2rem; font: .8125rem/1.5 ui-monospace, monospace;
+  text-align: start; white-space: normal; overflow-wrap: anywhere; cursor: pointer;
+  border: 0; border-radius: .35rem; background: transparent;
+}
+#example-file summary { display: list-item; font-weight: 650; }
+#example-file button:is(:hover,[aria-current="true"]) { color: var(--softText); background: var(--soft); }
+#example-file button[aria-current="true"] { font-weight: 700; box-shadow: inset .18rem 0 currentColor; }
+.example-reader { min-inline-size: 0; padding: 1rem; }
+.example-reader h2 { font-size: .9rem; overflow-wrap: anywhere; }
+.workspace .example-reader pre { tab-size: 4; max-block-size: 62vh; white-space: pre-wrap; overflow-wrap: anywhere; }
+#example-code { font: inherit; white-space: inherit; }
+@media (max-width: 58em) {
+  .workspace-body { grid-template-columns: minmax(0, 1fr); }
+  #project-files { border-inline-end: 0; border-block-end: 1px solid var(--line); }
+  #example-file button, #example-file summary { min-block-size: 44px; }
+  .workspace textarea { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
+#example-code > span { display: block; white-space: pre-wrap; padding-inline-start: 4ch; position: relative; }
+#example-code > span::before {
+  content: attr(data-line); position: absolute; inset-inline-start: 0; inline-size: 3ch;
+  text-align: end; color: var(--muted); user-select: none;
+}
+
+.workspace-evidence { grid-column: 1 / -1; }
+.workspace #workspace-message { padding: .45rem 0; }
+.workspace #output { min-block-size: 8rem; }
+.workspace #console-title { font-size: 1rem; }
+.workspace-editor-heading .data { overflow-wrap: anywhere; }
+@media (min-width: 74em) {
+  .shell:has(.workspace) { max-inline-size: 110rem; }
+  .workspace-body { grid-template-columns: minmax(12rem, 18%) minmax(0, 1fr) minmax(18rem, 28%); }
+  .workspace-evidence { grid-column: 3; grid-row: 1; border-block-start: 0; border-inline-start: 1px solid var(--line); max-block-size: 78vh; overflow: auto; }
+  .workspace textarea { min-block-size: 43vh; }
+  .workspace #output { min-block-size: 14rem; }
 }
