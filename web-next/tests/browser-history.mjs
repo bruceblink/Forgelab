@@ -122,6 +122,7 @@ try {
       const store = tx.objectStore("terminals");
       store.put(JSON.stringify(row),"wrong");
       store.put("{","broken");
+      for (let i=0;i<10;i++) store.put("{","bad-"+i);
       store.put(JSON.stringify({...row,event:{...row.event,run_id:"large",message:"字".repeat(400000)}}),"large");
       store.put(JSON.stringify({...row,digest:"other",event:{...row.event,run_id:"foreign"}}),"foreign");
       tx.oncomplete = () => resolve();
@@ -130,6 +131,30 @@ try {
     };
   }),rows[0]);
   assert.deepEqual(await inspect(),[{runId:"candidate",state:"cancelled",trust:"display-only"},null,null,null,null]);
+  const pages = await page.evaluate(async entries => {
+    const {createWorkspaceSelection} = await import("/web/src/runtime/workspace-selection.mjs");
+    const {readTerminalPage,saveTerminal} = await import("/storage.js");
+    const selection = createWorkspaceSelection(entries);
+    const b = selection.defaultBinding;
+    for (let i=0;i<18;i++) {
+      const runId = "run-" + String(i).padStart(2,"0");
+      await saveTerminal(selection,{digest:b.manifest_sha256,runId,state:"cancelled",
+        event:{contract_version:2,run_id:runId,experiment:b.experiment,revision:b.revision,
+          state:"cancelled",message:"private"}});
+    }
+    let result = await readTerminalPage(selection,b.manifest_sha256);
+    const sizes=[], ids=[];
+    for (;;) {
+      sizes.push(result.rows.length);
+      ids.push(...result.rows.map(row=>row.runId));
+      if (sizes.length > 4 || JSON.stringify(result).includes("private")) throw Error("page overflow");
+      if (!result.next) break;
+      result = await result.next();
+    }
+    return {sizes,ids};
+  },catalog.registry);
+  assert.deepEqual(pages.sizes,[0,7,10,2]);
+  assert.deepEqual(pages.ids,["candidate", ...Array.from({length:18},(_,i)=>"run-"+String(i).padStart(2,"0"))]);
   console.log("Chromium",browser.version(),"read-only history and version isolation, atomic terminal replay passed");
 } finally {
   await browser.close();
